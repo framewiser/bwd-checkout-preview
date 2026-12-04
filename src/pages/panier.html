@@ -1,0 +1,117 @@
+<section id="wrapper">
+  <aside id="notifications"><div class="notifications-container container"></div></aside>
+  <div class="container">
+    <nav data-depth="1" class="breadcrumb"><ol><li><span>Accueil</span></li></ol></nav>
+    <div class="row">
+      <div id="content-wrapper" class="js-content-wrapper col-xs-12">
+        <section id="main">
+          <div class="cart-grid row">
+            <div class="cart-grid-body col-lg-8">
+              <div class="card cart-container">
+                <div class="card-block"><h1 class="h1">Panier</h1></div>
+                <hr class="separator">
+                <div class="cart-overview js-cart">
+                  <ul class="cart-items" data-when="has-items">
+                    <li class="cart-item">
+                      <div class="product-line-grid">
+                        <div class="product-line-grid-left col-md-3 col-xs-4">
+                          <span class="product-image media-middle">
+                            <picture><img src="{ROOT}assets/img/product/pack-cart_default.jpg" alt="250g*4+1 Mélange de pâte Bubble Waffle"></picture>
+                          </span>
+                        </div>
+                        <div class="product-line-grid-body col-md-4 col-xs-8">
+                          <div class="product-line-info">
+                            <a class="label" href="https://bubblewaffle-delicias.be/fr/melange-pour-bubble-waffle/30-melange-gaufres-bulles-4x250g.html">250g*4+1 Mélange de pâte Bubble Waffle</a>
+                          </div>
+                          <div class="product-line-info product-price h5">
+                            <div class="current-price"><span class="price">29,80&nbsp;€</span></div>
+                            <span class="bw-price-hint">TTC</span>
+                          </div>
+                          <br>
+                        </div>
+                        <div class="product-line-grid-right product-line-actions col-md-5 col-xs-12">
+                          <div class="row">
+                            <div class="col-xs-4 hidden-md-up"></div>
+                            <div class="col-md-10 col-xs-6">
+                              <div class="row">
+                                <div class="col-md-6 col-xs-6 qty">
+                                  <div class="input-group bootstrap-touchspin">
+                                    <input class="js-cart-line-product-quantity form-control" data-qty type="number" inputmode="numeric" min="1" max="20" value="1" aria-label="Quantité" style="display:block">
+                                    <span class="input-group-btn-vertical">
+                                      <button class="btn btn-touchspin js-touchspin bootstrap-touchspin-up" type="button" data-qty-step="1" aria-label="Plus"><i class="material-icons touchspin-up"></i></button>
+                                      <button class="btn btn-touchspin js-touchspin bootstrap-touchspin-down" type="button" data-qty-step="-1" aria-label="Moins"><i class="material-icons touchspin-down"></i></button>
+                                    </span>
+                                  </div>
+                                </div>
+                                <div class="col-md-6 col-xs-2 price">
+                                  <span class="product-price"><strong data-bind="lineTtc">29,80&nbsp;€</strong><span class="bw-price-hint">TTC</span></span>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="col-md-2 col-xs-2 text-xs-right">
+                              <div class="cart-line-product-actions">
+                                <a class="remove-from-cart" href="#" data-remove aria-label="Supprimer"><i class="material-icons float-xs-left">delete</i></a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="clearfix"></div>
+                      </div>
+                    </li>
+                  </ul>
+                  <div data-when="empty" hidden>
+                    <span class="no-items">Il n'y a plus d'articles dans votre panier</span>
+                    <p><a href="#" data-restore class="bwp-link">Remettre le produit dans le panier (aperçu)</a></p>
+                  </div>
+                </div>
+              </div>
+              <a class="label" href="https://bubblewaffle-delicias.be/fr/"><i class="material-icons">chevron_left</i>Continuer mes achats</a>
+            </div>
+            <div class="cart-grid-right col-lg-4">
+              <div class="card cart-summary">
+                <div class="cart-detailed-totals js-cart-detailed-totals">
+                  <div class="card-block cart-detailed-subtotals">
+                    <div class="cart-summary-line" id="cart-subtotal-products">
+                      <span class="label js-subtotal">Sous-total (TTC)</span>
+                      <span class="value" data-bind="prodTtc">29,80&nbsp;€</span>
+                    </div>
+                    <div class="cart-summary-line" id="cart-subtotal-shipping" data-when="has-items">
+                      <span class="label">Livraison (TTC)</span>
+                      <span class="value">9,12&nbsp;€</span>
+                    </div>
+                    <p class="bw-cc-note">Click and collect gratuit en Belgique également disponible.</p>
+                  </div>
+                  <div class="card-block cart-summary-totals">
+                    <div class="cart-summary-line cart-total">
+                      <span class="label">Total TTC</span>
+                      <span class="value" data-bind="cartTotal">38,92&nbsp;€</span>
+                    </div>
+                    <div class="bw-vat-line"><span>Dont TVA</span><span data-bind="cartVat">2,21&nbsp;€</span></div>
+                  </div>
+                  <div class="block-promo">
+                    <div class="cart-voucher">
+                      <p class="promo-code-button display-promo"><a class="collapse-button" href="#" data-promo>Vous avez un code promo ?</a></p>
+                    </div>
+                  </div>
+                </div>
+                <div class="checkout cart-detailed-actions card-block">
+                  <div class="text-sm-center">
+                    <a href="{ROOT}commande.html" class="btn btn-primary" data-when="has-items">Commander</a>
+                    <a href="{ROOT}commande.html?pay=paypal" class="bwp-paypal-btn" data-when="has-items" aria-label="Payer avec PayPal">
+                      <img src="{ROOT}assets/img/pay/paypal.png" alt="PayPal" width="76" height="20"><span>Payer</span>
+                    </a>
+                    <p class="bwp-reassure">Paiement sécurisé · Visa, Mastercard · Livraison DPD</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="bwp-sticky" data-sticky="cart">
+  <div class="bwp-sticky-total"><small>Total TTC</small><strong data-bind="cartTotal">38,92&nbsp;€</strong></div>
+  <a href="{ROOT}commande.html" class="bwp-sticky-btn">Commander</a>
+</div>

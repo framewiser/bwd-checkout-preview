@@ -1,0 +1,172 @@
+/* Preview styles for the new checkout. Everything outside the checkout area uses the real shop theme (assets/theme/theme.css).
+   Tokens come from the live theme: navy #005986, dark navy #004476, teal #019eb5, card border #e4eef2, text #232323. */
+:root{
+  --bwp-navy:#005986; --bwp-navy-dark:#004476; --bwp-ink:#232323; --bwp-muted:#5a6a75;
+  --bwp-line:#e4eef2; --bwp-list-line:#BDBDBD; --bwp-tint:#E8F3F8; --bwp-bg:#f4f7f9;
+  --bwp-ok:#1b7a4a; --bwp-ok-bg:#e8f5ee; --bwp-bad:#b3261e; --bwp-bad-bg:#fdecea;
+  /* G2 (continuous) corners: radii are scaled when the browser draws squircles */
+  --g2:1;
+  --r-card:calc(16px*var(--g2)); --r-list:calc(14px*var(--g2)); --r-row:calc(8px*var(--g2)); --r-btn:calc(6px*var(--g2));
+}
+@supports (corner-shape:squircle){:root{--g2:1.8}.bwp-card,.bwp-list,.bwp-row,.bwp-in,.bwp-btn,.bwp-vmsg,.bwp-modebar,.bwp-modebar button{corner-shape:squircle}}
+
+.bwp-badge{position:fixed;left:12px;bottom:12px;z-index:9999;background:rgba(35,35,35,.78);color:#fff;font:600 11px/1 Montserrat,sans-serif;letter-spacing:.04em;padding:6px 9px;border-radius:999px;pointer-events:none}
+body.bwp-has-sticky .bwp-badge{bottom:84px}
+
+/* ---------- shared bits ---------- */
+.bwp-link{background:none;border:0;padding:0 4px;min-height:44px;color:var(--bwp-navy);text-decoration:underline;text-underline-offset:3px;font:500 14px Montserrat,sans-serif;cursor:pointer}
+.bwp-link-inline{min-height:0;padding:0;font-size:inherit}
+.bwp-muted{color:var(--bwp-muted)}
+.bwp-small{font-size:13px;line-height:1.5}
+.bwp-nomargin{margin:0}
+.bwp-center{text-align:center}
+.bwp-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:var(--r-btn);background:var(--bwp-navy);color:#fff;font:700 16px Montserrat,sans-serif;cursor:pointer;text-transform:none;letter-spacing:0}
+.bwp-btn:hover{background:var(--bwp-navy-dark)}
+.bwp-btn:disabled{opacity:.6;cursor:wait}
+.bwp-btn-sm{width:auto;padding:0 18px;font-size:14px;flex:0 0 auto}
+.bwp-btn-outline{background:#fff;color:var(--bwp-navy);border:1px solid var(--bwp-navy)}
+.bwp-btn-outline:hover{background:var(--bwp-tint)}
+
+/* ---------- cart page extras ---------- */
+.bwp-paypal-btn{display:flex;align-items:center;justify-content:center;gap:4px;width:200px;height:35px;margin:10px auto 0;background:#FFC439;border-radius:4px;color:#2c2e2f;font:500 13px Arial,sans-serif;text-decoration:none!important}
+.bwp-paypal-btn img{height:16px;width:auto;mix-blend-mode:multiply}
+.bwp-reassure{font-size:11px;color:var(--bwp-muted);margin:14px 0 0}
+.bwp-link{display:inline-flex;align-items:center}
+
+/* ---------- checkout layout ---------- */
+body.bwp-checkout #wrapper{background:var(--bwp-bg)}
+.bwp-modebar{display:inline-flex;align-items:center;gap:4px;padding:3px;margin:0 0 16px;background:#fff;border:1px solid var(--bwp-line);border-radius:calc(9px*var(--g2));font:500 12px Montserrat,sans-serif}
+.bwp-modebar-label{color:var(--bwp-muted);padding:0 6px 0 8px}
+.bwp-modebar button{border:0;background:transparent;border-radius:calc(6px*var(--g2));min-height:32px;padding:0 12px;font:600 12px Montserrat,sans-serif;color:var(--bwp-muted);cursor:pointer}
+.bwp-modebar button[aria-pressed=true]{background:var(--bwp-tint);color:var(--bwp-navy)}
+.bwp-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.bwp-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bwp-side{position:sticky;top:16px;min-width:0}
+.bwp-side .cart-summary{position:static}
+.bwp-card{background:#fff;border:1px solid var(--bwp-line);border-radius:var(--r-card);box-shadow:0 2px 8px rgba(0,68,118,.06);padding:24px;font-family:Montserrat,sans-serif;color:var(--bwp-ink)}
+.bwp-card[hidden],[hidden]{display:none!important}
+.bwp-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:-8px 0 8px}
+.bwp-card-head .bwp-link{margin-right:-4px}
+.bwp-title{font-family:"Passion One",sans-serif;font-weight:400;font-size:26px;line-height:1;color:var(--bwp-navy);text-transform:uppercase;margin:0;letter-spacing:.01em}
+.bwp-title-lg{font-size:34px;margin-bottom:8px}
+.bwp-sub{font:600 15px/1.3 Montserrat,sans-serif;color:var(--bwp-ink);margin:0 0 12px;text-transform:none}
+.bwp-hr{border:0;border-top:1px solid var(--bwp-line);margin:20px 0}
+
+/* returning customer: calm 3-line summary */
+.bwp-who{display:grid;gap:4px;font-size:15px;line-height:1.45}
+.bwp-who strong{font-weight:600;font-size:16px}
+.bwp-who .bwp-muted{font-size:13px}
+.bwp-addr-list{margin-top:16px}
+
+/* ---------- radio lists (delivery, addresses, payment: approved style) ---------- */
+.bwp-list{border:1px solid var(--bwp-list-line);border-radius:var(--r-list);padding:16px;display:flex;flex-direction:column;background:#fff}
+.bwp-row{display:flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid transparent;border-radius:var(--r-row);cursor:pointer;outline:none}
+.bwp-row:focus-visible{box-shadow:0 0 0 2px var(--bwp-navy)}
+.bwp-row.is-selected{min-height:60px;background:var(--bwp-tint);border-color:var(--bwp-navy)}
+.bwp-row.is-tall{min-height:64px}
+.bwp-row.is-disabled{cursor:not-allowed}
+.bwp-rd{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:2px solid #9A9A9A;background:#fff;margin-right:16px;box-sizing:border-box}
+.bwp-row.is-selected .bwp-rd{border:5px solid var(--bwp-navy)}
+.bwp-row.is-disabled .bwp-rd{border-color:#d3d3d3}
+.bwp-mk{flex:0 0 auto;margin-right:12px;height:auto;max-height:22px;width:auto;display:block;image-rendering:auto}
+.bwp-mk[src*="applepay"]{max-height:26px}
+.bwp-rb{flex:1;min-width:0;padding:10px 0;display:flex;flex-direction:column}
+.bwp-rt{font-size:16px;line-height:1.3;color:var(--bwp-ink)}
+.bwp-rn{display:none;font-size:13px;line-height:1.4;color:var(--bwp-muted);margin-top:2px}
+.bwp-row.is-selected .bwp-rn{display:block}
+.bwp-rr{margin-left:auto;padding-left:12px;white-space:nowrap}
+.bwp-status{font-size:13px;color:var(--bwp-muted)}
+.bwp-price{text-align:right}
+.bwp-price strong{font-size:16px;font-weight:600;display:block}
+.bwp-price small{font-size:12px;color:var(--bwp-muted)}
+.bwp-legal{font-size:13px;line-height:1.5;color:var(--bwp-muted);margin:20px 0 16px}
+.bwp-legal a{color:var(--bwp-navy);text-decoration:underline}
+
+/* ---------- guest form ---------- */
+.bwp-form{display:grid;gap:16px}
+.bwp-fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bwp-fld label{font:600 13px Montserrat,sans-serif;color:var(--bwp-muted);margin:0}
+.bwp-opt{font-weight:400}
+.bwp-in{height:48px;width:100%;min-width:0;border:1px solid var(--bwp-list-line);border-radius:var(--r-row);padding:0 14px;font:400 16px Montserrat,sans-serif;color:var(--bwp-ink);background:#fff;box-shadow:none}
+.bwp-in:focus{outline:2px solid var(--bwp-navy);outline-offset:1px;border-color:var(--bwp-navy)}
+.bwp-fld.has-error .bwp-in{border-color:var(--bwp-bad)}
+.bwp-er{font-size:13px;color:var(--bwp-bad);display:none}
+.bwp-fld.has-error .bwp-er{display:block}
+.bwp-2c{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bwp-pc{display:grid;grid-template-columns:140px 1fr;gap:16px}
+.bwp-chk{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 0;font:400 14px Montserrat,sans-serif;cursor:pointer;margin:0}
+.bwp-chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--bwp-navy);flex:0 0 20px}
+
+/* ---------- summary + VAT ---------- */
+.bwp-vat-block{padding:18px 18px 4px!important}
+.bwp-vat-label{display:block;font:600 15px Montserrat,sans-serif;color:var(--bwp-ink);margin:0 0 8px}
+.bwp-vat-row{display:flex;gap:8px}
+.bwp-vat-row .bwp-in{text-transform:uppercase}
+.bwp-vat-help{margin:10px 0 0}
+.bwp-vmsg{margin-top:10px;padding:10px 12px;border-radius:var(--r-row);font:400 13px/1.45 Montserrat,sans-serif}
+.bwp-vmsg b{display:block;font-weight:600;font-size:14px}
+.bwp-vmsg.is-ok{background:var(--bwp-ok-bg);color:var(--bwp-ok)}
+.bwp-vmsg.is-bad{background:var(--bwp-bad-bg);color:var(--bwp-bad)}
+.bwp-vmsg.is-info{background:var(--bwp-bg);color:var(--bwp-ink)}
+.bwp-vmsg .bwp-link{min-height:28px;padding:0;font-size:13px}
+.bwp-vat-demo{margin:8px 0 6px;font:400 12px Montserrat,sans-serif;color:var(--bwp-muted)}
+.bwp-vat-demo summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.bwp-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}
+.bwp-chips button{min-height:36px;padding:0 12px;border:1px solid var(--bwp-line);background:#fff;border-radius:999px;font:500 12px ui-monospace,Menlo,monospace;color:var(--bwp-ink);cursor:pointer}
+.bwp-ok,.bwp-ok .label,.bwp-ok .value,.bw-vat-line.bwp-ok span{color:var(--bwp-ok)!important}
+.bwp-sumtoggle{display:none;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 18px;border:0;border-top:1px solid var(--bwp-line);background:#fff;font:600 15px Montserrat,sans-serif;color:var(--bwp-ink);cursor:pointer;text-align:left}
+.bwp-sumtoggle small{font-weight:400;color:var(--bwp-muted);margin-left:6px}
+.bwp-sumtoggle .material-icons{vertical-align:middle;transition:transform .2s}
+.bwp-sumtoggle[aria-expanded=true] .material-icons{transform:rotate(180deg)}
+.bwp-sumdetails .card-block{padding:16px 18px}
+.bwp-side .media-list{margin:0;padding:0}
+.bwp-side .media{display:flex;gap:10px;align-items:center}
+.bwp-side .media-left img{width:56px;height:56px;object-fit:contain;border-radius:var(--r-row);border:1px solid var(--bwp-line);background:#fff}
+.bwp-side .media-body{flex:1;font-size:13px}
+.bwp-side .product-name{display:block;font-weight:600}
+.bwp-side .cart-summary-products .bwp-small{margin:10px 0 0}
+.bwp-side .cart-summary-products a{color:var(--bwp-navy);text-decoration:underline}
+
+/* ---------- mobile sticky bar ---------- */
+.bwp-sticky{display:none}
+@media (max-width:991px){
+  .bwp-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .bwp-side{position:static;order:-1}
+  .bwp-desktop-only{display:none!important}
+  .bwp-sumtoggle{display:flex}
+  .bwp-sumdetails{display:none}
+  .bwp-sumdetails.is-open{display:block;border-top:1px solid var(--bwp-line)}
+  .bwp-side [data-vat-home]{display:none}
+  body.bwp-has-sticky{padding-bottom:76px}
+  .bwp-sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1000;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--bwp-line);box-shadow:0 -6px 18px rgba(0,68,118,.08);font-family:Montserrat,sans-serif}
+  .bwp-sticky-total{display:flex;flex-direction:column;line-height:1.15}
+  .bwp-sticky-total small{font-size:11px;color:var(--bwp-muted)}
+  .bwp-sticky-total strong{font-size:18px;color:var(--bwp-navy-dark)}
+  .bwp-sticky-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:999px;background:var(--bwp-navy);color:#fff!important;font:700 15px Montserrat,sans-serif;text-decoration:none!important;cursor:pointer;text-transform:uppercase}
+}
+@media (max-width:575px){
+  .bwp-card{padding:16px}
+  .bwp-list{padding:8px}
+  .bwp-row{padding:0 10px}
+  .bwp-title{font-size:24px}
+  .bwp-pc{grid-template-columns:110px 1fr}
+  .bwp-modebar{display:flex}
+  .bwp-modebar button{flex:1;padding:0 6px}
+  .bwp-rt{font-size:15px}
+}
+
+/* ---------- confirmation ---------- */
+.bwp-confirm{max-width:680px;margin:24px auto 40px;display:flex;flex-direction:column;gap:16px}
+.bwp-ok-ic{width:56px;height:56px;border-radius:50%;background:var(--bwp-navy);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.bwp-kv{display:grid;grid-template-columns:140px 1fr;gap:8px 16px;margin:20px 0 0;font:400 14px Montserrat,sans-serif}
+.bwp-kv dt{color:var(--bwp-muted);font-weight:500}
+.bwp-kv dd{margin:0}
+@media (max-width:575px){.bwp-kv{grid-template-columns:1fr;gap:0}.bwp-kv dd{margin-bottom:10px}}
+
+/* Elementor sticky header, done in CSS because the shop JS is not loaded */
+.elementor-section.elementor-sticky{position:sticky;top:0;z-index:99}
+/* hidden must win over theme display rules */
+[hidden]{display:none!important}
+.bwp-fld label{display:block;text-align:left}
+body#cart [hidden],body#checkout [hidden],body [hidden]{display:none!important}
+.bwp-vat-label{text-align:left!important}

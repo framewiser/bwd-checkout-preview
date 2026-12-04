@@ -1,0 +1,27 @@
+<section id="wrapper">
+  <div class="container">
+    <div class="bwp-confirm">
+      <section class="bwp-card">
+        <div class="bwp-ok-ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h1 class="bwp-title bwp-title-lg">Commande confirmée</h1>
+        <p class="bwp-muted">Merci ! Un e-mail de confirmation vous serait envoyé à <strong data-bind="cMail"></strong>.</p>
+        <dl class="bwp-kv">
+          <dt>Référence</dt><dd>APERCU-0412</dd>
+          <dt>Livré à</dt><dd data-bind="cWho"></dd>
+          <dt>Livraison</dt><dd data-bind="cShip"></dd>
+          <dt>Paiement</dt><dd data-bind="cPay"></dd>
+          <dt>TVA</dt><dd data-bind="cVat"></dd>
+          <dt>Total payé</dt><dd><strong data-bind="cTotal"></strong></dd>
+        </dl>
+      </section>
+      <section class="bwp-card" data-mode="guest" hidden>
+        <h2 class="bwp-title">Créer un compte (facultatif)</h2>
+        <p class="bwp-muted">Votre e-mail est déjà connu. Choisissez simplement un mot de passe pour retrouver vos adresses et vos commandes la prochaine fois.</p>
+        <button type="button" class="bwp-btn bwp-btn-outline" data-create-account>Créer mon compte</button>
+        <p class="bwp-small bwp-muted" data-account-note hidden>Dans la boutique, un champ mot de passe s'affiche ici. L'aperçu n'en demande pas.</p>
+      </section>
+      <p class="bwp-small bwp-muted bwp-center">Aperçu : aucune commande réelle n'a été passée et aucun paiement n'a eu lieu.</p>
+      <p class="bwp-center"><a class="bwp-link" href="{ROOT}panier.html" data-reset>Recommencer l'aperçu</a></p>
+    </div>
+  </div>
+</section>

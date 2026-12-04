@@ -1,0 +1,1 @@
+lang-fr country-be currency-eur layout-full-width page-cart tax-display-enabled cart-empty ce-kit-1
