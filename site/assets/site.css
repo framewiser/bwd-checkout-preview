@@ -90,23 +90,24 @@ body.bw.bw-lock{overflow:hidden}
 .bw-art{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:1/1;contain:layout paint}
 .bw-art .bw-disc{position:absolute;inset:9% 9% 9% 9%;border-radius:50%;background:var(--navy)}
 .bw-art img{position:absolute;filter:drop-shadow(0 20px 24px rgba(0,40,70,.28));will-change:transform}
+/* 3-waffle reveal: at scroll 0 one cone, the two others hidden behind it; they slide out left and right as you scroll.
+   Default (no animation, reduced motion) = final 3-cone state. Transform and opacity only. Final positions keep the
+   rotated cones inside the art box (6% inset + small rotation), and the box sits inside the 16px page margin. */
 .bw-art .c-mid{left:50%;bottom:6%;width:44%;transform:translateX(-50%) rotate(-3deg);z-index:2}
-.bw-art .c-l{left:4%;bottom:10%;width:28%;transform:rotate(-12deg);z-index:1}
-.bw-art .c-r{right:4%;bottom:12%;width:28%;transform:rotate(11deg);z-index:1}
+.bw-art .c-l{left:6%;bottom:12%;width:28%;transform:rotate(-8deg);z-index:1}
+.bw-art .c-r{right:6%;bottom:12%;width:28%;transform:rotate(8deg);z-index:1}
 @media (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:scroll()){
-    .bw-art .c-mid{animation:bwMid linear both;animation-timeline:scroll(root);animation-range:0 640px}
-    .bw-art .c-l{animation:bwL linear both;animation-timeline:scroll(root);animation-range:0 640px}
-    .bw-art .c-r{animation:bwR linear both;animation-timeline:scroll(root);animation-range:0 640px}
-    .bw-art .bw-disc{animation:bwDisc linear both;animation-timeline:scroll(root);animation-range:0 640px}
+    .bw-art .c-l{animation:bwL linear both;animation-timeline:scroll(root);animation-range:0 400px}
+    .bw-art .c-r{animation:bwR linear both;animation-timeline:scroll(root);animation-range:0 400px}
+    .bw-art .c-mid{animation:bwMid linear both;animation-timeline:scroll(root);animation-range:0 400px}
   }
   .bw-art{animation:bwIn .9s var(--ease) both .1s}
 }
-/* parallax stays inside the box: only vertical moves and small rotations */
-@keyframes bwMid{to{transform:translateX(-50%) translateY(-8%) rotate(1deg)}}
-@keyframes bwL{to{transform:translateY(-22%) rotate(-18deg)}}
-@keyframes bwR{to{transform:translateY(-30%) rotate(17deg)}}
-@keyframes bwDisc{to{transform:scale(.94)}}
+/* 30% of the box = 107% of a 28%-wide cone: start exactly centred behind the front cone */
+@keyframes bwL{0%{transform:translateX(107%) scale(.88) rotate(0deg);opacity:0}20%{opacity:1}100%{transform:translateX(0) scale(1) rotate(-8deg);opacity:1}}
+@keyframes bwR{0%{transform:translateX(-107%) scale(.88) rotate(0deg);opacity:0}20%{opacity:1}100%{transform:translateX(0) scale(1) rotate(8deg);opacity:1}}
+@keyframes bwMid{0%{transform:translateX(-50%) scale(1.04) rotate(0deg)}100%{transform:translateX(-50%) scale(1) rotate(-3deg)}}
 @keyframes bwIn{from{opacity:0;transform:translateY(16px) scale(.98)}}
 
 /* home hero: crossfading cones */
