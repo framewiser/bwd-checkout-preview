@@ -7,11 +7,20 @@
   /* menu sheet */
   var sheet=d.getElementById('bwn-sheet'), openBtn=d.querySelector('[data-menu-open]'), lastFocus=null;
   function focusables(){return sheet.querySelectorAll('a[href],button:not([disabled])');}
-  function openMenu(){lastFocus=d.activeElement;sheet.classList.add('is-open');sheet.setAttribute('aria-hidden','false');sheet.removeAttribute('inert');openBtn.setAttribute('aria-expanded','true');body.classList.add('bw-lock');setTimeout(function(){var c=sheet.querySelector('[data-menu-close]');c&&c.focus({preventScroll:true});},60);}
-  function closeMenu(){sheet.classList.remove('is-open');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('inert','');openBtn.setAttribute('aria-expanded','false');body.classList.remove('bw-lock');lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});}
+  var lockY=0;
+  function lock(){lockY=window.scrollY||html.scrollTop||0;html.classList.add('bw-locked');body.classList.add('bw-lock');body.style.top=(-lockY)+'px';}
+  function unlock(){if(!html.classList.contains('bw-locked'))return;var sb=html.style.scrollBehavior;html.style.scrollBehavior='auto';html.classList.remove('bw-locked');body.classList.remove('bw-lock');body.style.top='';window.scrollTo(0,lockY);html.style.scrollBehavior=sb;}
+  function openMenu(){if(sheet.classList.contains('is-open'))return;lastFocus=d.activeElement;lock();sheet.classList.add('is-open');sheet.setAttribute('aria-hidden','false');sheet.removeAttribute('inert');openBtn.setAttribute('aria-expanded','true');setTimeout(function(){sheet.focus({preventScroll:true});},60);}
+  function closeMenu(){sheet.classList.remove('is-open');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('inert','');openBtn.setAttribute('aria-expanded','false');unlock();lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});}
   if(sheet&&openBtn){
-    sheet.setAttribute('inert','');
+    sheet.setAttribute('inert','');sheet.setAttribute('tabindex','-1');
     openBtn.addEventListener('click',openMenu);
+    /* no scroll, no bounce: block touch panning on the open sheet (taps still work) */
+    sheet.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+    sheet.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});
+    /* same state on every page and after back/forward: always start closed */
+    window.addEventListener('pageshow',function(){if(sheet.classList.contains('is-open'))closeMenu();else unlock();});
+    sheet.querySelectorAll('a[href]').forEach(function(a){a.addEventListener('click',function(){unlock();});});
     sheet.querySelectorAll('[data-menu-close]').forEach(function(b){b.addEventListener('click',closeMenu);});
     d.addEventListener('keydown',function(e){
       if(!sheet.classList.contains('is-open'))return;
