@@ -176,16 +176,10 @@ a.bw-card:hover,.bw-card--hover:hover{transform:translateY(-4px);box-shadow:var(
 @keyframes bwPL{from{transform:translate(40%,18%) rotate(0)}to{transform:rotate(-14deg)}}
 @keyframes bwPR{from{transform:translate(-40%,22%) rotate(0)}to{transform:rotate(12deg)}}
 @keyframes bwPP{from{transform:translate(-50%,-44%) scale(.94)}to{transform:translate(-50%,-50%)}}
-.bw-events{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 0;font:600 14px/1.6 Montserrat,sans-serif;color:var(--muted)}
-.bw-events li+li::before{content:"·";margin:0 8px;color:inherit}
+.bw-events{list-style:none;margin:24px 0 0 -17px;clip-path:inset(0 0 0 17px);padding:0;display:flex;flex-wrap:wrap;gap:4px 0;font:600 14px/1.6 Montserrat,sans-serif;color:var(--muted)}
+.bw-events li::before{content:"·";display:inline-block;width:17px;text-align:center;color:inherit}
 
 /* home: ingredient icons */
-.bw-ing{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
-@media(min-width:900px){.bw-ing{grid-template-columns:repeat(4,1fr);gap:var(--s3)}}
-.bw-ing li{list-style:none;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:24px 8px}
-.bw-ing img{width:88px;height:88px;border-radius:50%;background:#fff;corner-shape:round!important}
-.bw-ing span{font:400 24px/1 "Passion One",Impact,sans-serif;text-transform:uppercase;color:#fff}
-.bw-ing ul{margin:0;padding:0}
 .bw-row{margin:var(--s4) auto 0;max-width:720px}
 
 /* counters */
@@ -341,7 +335,7 @@ html{interpolate-size:allow-keywords}
 .bw-ft h2,.bw-ft h3{color:#fff}.bw-ft .bw-kicker{color:rgba(255,255,255,.75)!important}
 .bw-ft p{color:rgba(255,255,255,.86)!important}
 .bw-ft .bw-qcard h3{font-size:26px}
-.bw-ft .bw-events{color:rgba(255,255,255,.8)}.bw-ft .bw-events li+li::before{color:inherit}
+.bw-ft .bw-events{color:rgba(255,255,255,.8)}.bw-ft .bw-events li::before{color:inherit}
 .bw-gal{columns:2 160px;column-gap:var(--s2)}
 @media(min-width:900px){.bw-gal{columns:4 220px;column-gap:var(--s3)}}
 .bw-gal button{display:block;width:100%;margin:0 0 var(--s2);padding:0;border:0;background:#e9eef0;border-radius:var(--r-md);overflow:hidden;cursor:zoom-in;break-inside:avoid;box-shadow:var(--shadow-s)}
@@ -608,3 +602,42 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #footer .bwd-credit a{display:inline-block;width:auto;margin:-12px -2px;padding:12px 2px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #footer .bwd-credit a:hover{text-decoration-thickness:2px}
 #footer .bwd-credit a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+
+/* ingredients: pinned one-at-a-time stepper (sticky track), stacked without JS or with reduced motion */
+.bw-ingsec{padding-bottom:0}
+.bw-ing{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3) var(--s2)}
+.bw-ingitem{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;color:#fff}
+.bw-ingitem h3{margin:0;font:400 clamp(26px,7.4vw,34px)/1 "Passion One",Impact,sans-serif;text-transform:uppercase;color:#fff;white-space:nowrap}
+.bw-ii{width:112px;height:112px;display:block;overflow:visible}
+.bw-ingdots{display:none}
+.bw-row{margin:var(--s4) auto 0;max-width:720px;line-height:0}
+.bw-row img{display:block;width:100%;height:auto}
+@media(min-width:900px){.bw-ing{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:no-preference){
+  .js .bw-ingtrack{height:calc(100vh + 150vh);height:calc(100svh + 150svh)}
+  .js .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-top:clamp(16px,6svh,64px)}
+  .js .bw-ingsec{padding-top:0}
+  .js .bw-ingtop{display:flex;flex-direction:column;align-items:center;flex:1;justify-content:center;gap:clamp(16px,3svh,32px)}
+  .js .bw-ingtop .bw-head{margin-bottom:0}
+  .js .bw-ing{display:grid;grid-template-columns:1fr;grid-template-areas:"s";width:100%}
+  .js .bw-ingitem{grid-area:s;opacity:0;transform:translateY(16px);transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
+  .js .bw-ingitem.on{opacity:1;transform:none}
+  .js .bw-ingitem .bw-ii{width:clamp(112px,17svh,148px);height:auto}
+  .js .bw-ingdots{display:flex;gap:8px;justify-content:center}
+  .js .bw-ingdots span{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.35);transition:width .4s var(--ease),background .3s;corner-shape:round}
+  .js .bw-ingdots span.on{width:24px;background:#fff}
+  .js .bw-row{margin-top:clamp(8px,2svh,24px);width:min(100%,720px,calc(100% - 0px))}
+  /* icon loops (only the visible point animates) */
+  .bw-ingitem.on .i-coin{animation:iCoin 1.8s cubic-bezier(.5,0,.75,0) infinite}
+  .bw-ingitem.on .i-steam path{animation:iSteam 2.4s ease-in-out infinite}
+  .bw-ingitem.on .i-steam path:nth-child(2){animation-delay:.4s}.bw-ingitem.on .i-steam path:nth-child(3){animation-delay:.8s}
+  .bw-ingitem.on .i-bub circle{transform-box:fill-box;transform-origin:center;animation:iPop 2.4s ease-in-out infinite}
+  .bw-ingitem.on .i-bub circle:nth-child(2){animation-delay:.2s}.bw-ingitem.on .i-bub circle:nth-child(3){animation-delay:.4s}.bw-ingitem.on .i-bub circle:nth-child(4){animation-delay:.6s}.bw-ingitem.on .i-bub circle:nth-child(5){animation-delay:.8s}.bw-ingitem.on .i-bub circle:nth-child(6){animation-delay:1s}
+  .bw-ingitem.on .i-gear{transform-box:fill-box;transform-origin:center;animation:iSpin 6s linear infinite}
+  .bw-ingitem.on .i-hand{transform-box:view-box;transform-origin:48px 56px;animation:iTick 12s steps(12) infinite}
+}
+@keyframes iCoin{0%{transform:translateY(-6px);opacity:0}15%{opacity:1}70%{transform:translateY(24px);opacity:1}85%,100%{transform:translateY(28px);opacity:0}}
+@keyframes iSteam{0%,100%{transform:translateY(4px);opacity:0}40%{opacity:1}80%{transform:translateY(-6px);opacity:0}}
+@keyframes iPop{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.22)}90%{transform:scale(.92)}}
+@keyframes iSpin{to{transform:rotate(360deg)}}
+@keyframes iTick{to{transform:rotate(360deg)}}

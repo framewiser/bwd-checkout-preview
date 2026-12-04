@@ -119,4 +119,14 @@
     var sx=null;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
     lb.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)show(c+(dx<0?1:-1));sx=null;});
   }
+
+  /* ingredients stepper: pinned with position:sticky, point changes with scroll progress (passive, no hijack) */
+  var track=d.querySelector('.bw-ingtrack');
+  if(track&&!reduce){
+    var items=track.querySelectorAll('.bw-ingitem'),dots=track.querySelectorAll('.bw-ingdots span'),curI=0,tk2=false;
+    function setI(i){if(i===curI)return;curI=i;for(var k=0;k<items.length;k++){items[k].classList.toggle('on',k===i);if(dots[k])dots[k].classList.toggle('on',k===i);}}
+    function upd2(){tk2=false;var r=track.getBoundingClientRect(),span=r.height-window.innerHeight;if(span<=0){return;}var p=Math.min(.999,Math.max(0,-r.top/span));setI(Math.floor(p*items.length));}
+    window.addEventListener('scroll',function(){if(!tk2){tk2=true;requestAnimationFrame(upd2);}},{passive:true});
+    window.addEventListener('resize',upd2,{passive:true});upd2();
+  }
 })();
