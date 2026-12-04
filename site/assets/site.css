@@ -474,3 +474,4 @@ html{interpolate-size:allow-keywords}
 @media(max-width:899px){.bw-hero{padding-top:32px}}
 .bwn{background:var(--cream);box-shadow:none}
 @media(min-width:1024px){.bwn{background:#fff;box-shadow:0 1px 0 var(--line)}}
+@media(max-width:599px){.bw-faq summary{padding:16px;gap:12px;font-size:15px}.bw-faq details p{padding:0 16px 16px}}
