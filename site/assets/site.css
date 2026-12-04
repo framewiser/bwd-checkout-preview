@@ -538,3 +538,42 @@ html{interpolate-size:allow-keywords}
 @keyframes iWaf{0%,62%{opacity:0}63%,92%{opacity:1}98%,100%{opacity:0}}
 @keyframes iBatt{0%,17%{opacity:1}18%,96%{opacity:0}100%{opacity:1}}
 @media(max-width:699px){.bw-ill{aspect-ratio:2/1}}
+
+/* round 7: compact layout. Number + title on one line in step cards; icon + title on one line in cards (phone);
+   tighter section rhythm on phone, still on the 8px grid. */
+.bw-step::before{content:none;display:none}
+.bw-step strong::before{content:counter(s);margin-right:12px}
+.bw-step strong{margin-bottom:8px}
+@media(max-width:699px){
+  .bw-sec{padding:48px 0}
+  .bw-head{margin-bottom:32px}
+  .bw-card,.bw-qcard{padding:20px}
+  .bw-card:has(>.bw-ico),.bw-qcard:has(>.bw-ico){display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+  .bw-card:has(>.bw-ico)>.bw-ico,.bw-qcard:has(>.bw-ico)>.bw-ico{margin:0}
+  .bw-card:has(>.bw-ico)>h3,.bw-qcard:has(>.bw-ico)>h3{margin:0!important;font-size:clamp(20px,6vw,24px)}
+  .bw-card:has(>.bw-ico)>p,.bw-qcard:has(>.bw-ico)>p{grid-column:1/-1;margin:8px 0 0!important}
+  .bw-steps{margin-top:32px}
+  .bw-step{padding:16px 20px 20px}
+  .bw-ill{margin:-8px -12px 16px;aspect-ratio:5/2}
+  .bw-years{display:flex;align-items:flex-end;gap:16px;font-size:96px!important}
+  .bw-years small{margin:0 0 6px;font-size:14px;white-space:nowrap}
+  .bw-years{flex-wrap:wrap;row-gap:8px}
+  .bw-num{padding:16px}
+  .bw-feat li{padding:16px}
+  .bw-card--media .bw-media{aspect-ratio:16/9!important}
+  .bw-shop .bw-media{aspect-ratio:2/1}
+  .bw-shop .bw-body{padding:20px 16px 16px}
+  .bw-gal{columns:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bw-gal button{margin:0;aspect-ratio:1/1}
+  .bw-gal img{height:100%;object-fit:cover}
+  .bw-pair .bw-media{aspect-ratio:4/5}
+  #quoi .bw-media,#texture .bw-media{aspect-ratio:4/3!important}
+  .bw-serve{min-height:340px;padding:20px}
+  /* footer (shop partial) */
+  #footer .elementor-element-d10336c img{max-height:64px;width:auto}
+  #footer .elementor-element-d10336c,#footer .elementor-widget:not(:last-child){margin-bottom:16px}
+  #footer .elementor-element-3f4760ff .elementor-heading-title{font-size:28px!important;line-height:1.1!important}
+  #footer .elementor-element-beea4dd,#footer .elementor-element-50d048ba{width:50%!important}
+  #footer .elementor-element-13809f1 .elementor-icon-list-items,#footer .elementor-element-58de3ca6 .elementor-icon-list-items{grid-template-columns:1fr!important;display:grid}
+  #footer .elementor-element-6598bf4a{margin-bottom:8px}
+}
