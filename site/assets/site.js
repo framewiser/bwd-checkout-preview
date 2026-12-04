@@ -28,10 +28,10 @@
   if(art&&!reduce&&!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline','scroll()'))){
     var L=art.querySelector('.c-l'),R=art.querySelector('.c-r'),M=art.querySelector('.c-mid'),tk=false;
     function lerp(a,b,t){return a+(b-a)*t;}
-    function upd(){tk=false;var p=Math.min(1,Math.max(0,window.scrollY/400)),o=Math.min(1,p/0.2);
-      L.style.transform='translateX('+lerp(107,0,p)+'%) scale('+lerp(.88,1,p)+') rotate('+lerp(0,-8,p)+'deg)';L.style.opacity=o;
-      R.style.transform='translateX('+lerp(-107,0,p)+'%) scale('+lerp(.88,1,p)+') rotate('+lerp(0,8,p)+'deg)';R.style.opacity=o;
-      M.style.transform='translateX(-50%) scale('+lerp(1.04,1,p)+') rotate('+lerp(0,-3,p)+'deg)';}
+    function upd(){tk=false;var p=Math.min(1,Math.max(0,window.scrollY/400)),o=Math.min(1,p/0.15);
+      L.style.transform='translateX('+lerp(-50,-98,p)+'%) scale('+lerp(.88,1,p)+') rotate('+lerp(0,-24,p)+'deg)';L.style.opacity=o;
+      R.style.transform='translateX('+lerp(-50,-2,p)+'%) scale('+lerp(.88,1,p)+') rotate('+lerp(0,24,p)+'deg)';R.style.opacity=o;
+      M.style.transform='translateX(-50%) scale('+lerp(1.04,1,p)+')';}
     window.addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd);}},{passive:true});upd();
   }
 
