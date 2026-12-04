@@ -129,4 +129,38 @@
     window.addEventListener('scroll',function(){if(!tk2){tk2=true;requestAnimationFrame(upd2);}},{passive:true});
     window.addEventListener('resize',upd2,{passive:true});upd2();
   }
+
+  /* product strip: slow loop right to left; pauses on hover, touch, drag and keyboard focus; swipe or drag any time; resumes after release.
+     Reduced motion (or no JS): a plain swipeable row. The list is duplicated once, so the loop is seamless. */
+  d.querySelectorAll('[data-strip]').forEach(function(s){
+    if(reduce)return;
+    var list=s.querySelector('.bw-strip-list');if(!list)return;
+    var n=list.children.length;list.insertAdjacentHTML('beforeend',list.innerHTML);
+    for(var i=n;i<2*n;i++){var it=list.children[i];it.setAttribute('aria-hidden','true');var a=it.querySelector('a');if(a)a.tabIndex=-1;}
+    var half=0,pos=0,last=0,speed=36,hover=false,touch=false,drag=false,focus=false,inView=true,quiet=0,set=0,moved=0,sx=0,s0=0;
+    function measure(){half=list.children[n].offsetLeft-list.children[0].offsetLeft;}
+    measure();pos=2;set=2;s.scrollLeft=2;window.addEventListener('resize',measure,{passive:true});
+    if('IntersectionObserver' in window)new IntersectionObserver(function(en){inView=en[0].isIntersecting;},{threshold:0}).observe(s);
+    function now(){return performance.now();}
+    s.addEventListener('scroll',function(){
+      if(half&&s.scrollLeft>=half)s.scrollLeft-=half;else if(half&&s.scrollLeft<=0)s.scrollLeft+=half;
+      if(Math.abs(s.scrollLeft-set)>1.5){quiet=now();pos=s.scrollLeft;}
+    },{passive:true});
+    s.addEventListener('mouseenter',function(){hover=true;});s.addEventListener('mouseleave',function(){hover=false;drag=false;s.classList.remove('drag');});
+    s.addEventListener('touchstart',function(){touch=true;},{passive:true});
+    ['touchend','touchcancel'].forEach(function(ev){s.addEventListener(ev,function(){touch=false;quiet=now();},{passive:true});});
+    s.addEventListener('focusin',function(e){focus=!!(e.target.matches&&e.target.matches(':focus-visible'));});s.addEventListener('focusout',function(){focus=false;quiet=now();});
+    s.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button)return;drag=true;moved=0;sx=e.clientX;s0=s.scrollLeft;s.classList.add('drag');});
+    window.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));s.scrollLeft=s0-dx;});
+    window.addEventListener('pointerup',function(){if(!drag)return;drag=false;s.classList.remove('drag');quiet=now();});
+    s.addEventListener('click',function(e){if(moved>5){e.preventDefault();e.stopPropagation();moved=0;}},true);
+    s.addEventListener('dragstart',function(e){e.preventDefault();});
+    s.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){s.scrollLeft+=(e.key==='ArrowRight'?1:-1)*240;e.preventDefault();}});
+    function tick(t){
+      var dt=Math.min(64,t-(last||t))/1000;last=t;
+      if(inView&&!hover&&!touch&&!drag&&!focus&&now()-quiet>1200&&half){pos+=speed*dt;if(pos>=half)pos-=half;set=pos;s.scrollLeft=pos;}
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
 })();
