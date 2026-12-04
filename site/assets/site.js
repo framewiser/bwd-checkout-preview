@@ -35,6 +35,15 @@
     window.addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd);}},{passive:true});upd();
   }
 
+  /* step illustrations: play only while on screen */
+  var ills=d.querySelectorAll('.bw-ill');
+  if(ills.length&&!reduce){
+    if('IntersectionObserver' in window){
+      var iio=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('play',e.isIntersecting);});},{threshold:.35});
+      ills.forEach(function(el){iio.observe(el);});
+    } else ills.forEach(function(el){el.classList.add('play');});
+  }
+
   /* reveal on scroll */
   var rv=d.querySelectorAll('.rv,.bw-step');
   if('IntersectionObserver' in window&&!reduce){

@@ -475,3 +475,66 @@ html{interpolate-size:allow-keywords}
 .bwn{background:var(--cream);box-shadow:none}
 @media(min-width:1024px){.bwn{background:#fff;box-shadow:0 1px 0 var(--line)}}
 @media(max-width:599px){.bw-faq summary{padding:16px;gap:12px;font-size:15px}.bw-faq details p{padding:0 16px 16px}}
+
+/* ---------- step illustrations (inline SVG, CSS keyframes) ----------
+   Base styles = static final frame (reduced motion, no JS, before play).
+   Animations run only when the card is on screen (.play set by IntersectionObserver). */
+.bw-step{display:flex;flex-direction:column}
+.bw-ill{order:-1;margin:-8px -8px 16px;background:var(--cream);border-radius:var(--r-lg-in);aspect-ratio:5/3;overflow:hidden}
+.bw-ill svg{display:block;width:100%;height:100%}
+.bw-ill svg *{transform-box:view-box}
+.bw-ill .i-jug{transform-origin:44px 40px}
+.bw-ill .i-sach{transform-origin:156px 37px;transform:rotate(-40deg)}
+.bw-ill .i-water{opacity:0;stroke-dasharray:1 1}
+.bw-ill .i-wat{opacity:0}
+.bw-ill .i-bat,.bw-ill .i-rise{transform-origin:100px 108px}
+.bw-ill .i-pow{opacity:1}
+.bw-ill .i-lump{opacity:0}
+.bw-ill .i-whisk{transform-box:fill-box;transform-origin:center}
+.bw-ill .i-rise{transform-origin:70px 108px}
+.bw-ill .i-hand,.bw-ill .i-sweep{transform-origin:152px 56px}
+.bw-ill .i-sweep{transform:rotate(-90deg);stroke-dashoffset:0}
+.bw-ill .i-lid{transform-origin:150px 70px;transform:rotate(25deg)}
+.bw-ill .i-iron{transform-origin:100px 70px}
+.bw-ill .i-batt{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .bw-ill *{animation-duration:4s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.45,0,.25,1);animation-fill-mode:both}
+  .js .bw-ill:not(.play) *{animation-play-state:paused}
+  .bw-ill .i-jug{animation-name:iJug}.bw-ill .i-water{animation-name:iWater}.bw-ill .i-wat{animation-name:iWat}
+  .bw-ill .i-sach{animation-name:iSach}.bw-ill .i-pow{animation-name:iPow,iPowF;animation-duration:4s,.6s;animation-timing-function:ease,linear}
+  .bw-ill .i-bat{animation-name:iBat}
+  .bw-ill-mix *{animation-duration:3s}
+  .bw-ill .i-whisk{animation-name:iWhisk;animation-duration:.32s;animation-timing-function:linear}
+  .bw-ill .i-whisk2{animation-direction:reverse}
+  .bw-ill .i-mixer{animation-name:iJig;animation-duration:.16s;animation-timing-function:linear}
+  .bw-ill .i-wave{animation-name:iWave;animation-duration:1.2s;animation-timing-function:linear}
+  .bw-ill .i-lump{animation-name:iLump}
+  .bw-ill .i-l1,.bw-ill .i-l4{animation-delay:-.4s}.bw-ill .i-l2,.bw-ill .i-l5{animation-delay:-.8s}
+  .bw-ill-rest *{animation-duration:3.6s}
+  .bw-ill .i-hand{animation-name:iHand;animation-timing-function:linear}
+  .bw-ill .i-sweep{animation-name:iSweep;animation-timing-function:linear}
+  .bw-ill .i-rise{animation-name:iRise}
+  .bw-ill .i-bub{animation-name:iBub}.bw-ill .i-b1{animation-delay:-.5s}.bw-ill .i-b2{animation-delay:-1s}
+  .bw-ill .i-lid{animation-name:iLid}.bw-ill .i-iron{animation-name:iFlip}
+  .bw-ill .i-waf{animation-name:iWaf}.bw-ill .i-batt{animation-name:iBatt}
+}
+@keyframes iJug{0%,4%{transform:none}12%,36%{transform:rotate(35deg)}44%,100%{transform:none}}
+@keyframes iWater{0%,10%{opacity:0;stroke-dashoffset:1}11%{opacity:1;stroke-dashoffset:1}18%,34%{opacity:1;stroke-dashoffset:0}38%,100%{opacity:0;stroke-dashoffset:-1}}
+@keyframes iWat{0%,12%{opacity:1;transform:translateY(30px)}40%,90%{opacity:1;transform:translateY(18px)}96%,100%{opacity:0;transform:translateY(18px)}}
+@keyframes iSach{0%,44%{transform:none}52%,82%{transform:rotate(-40deg)}90%,100%{transform:none}}
+@keyframes iPow{0%,52%{opacity:0}55%,80%{opacity:1}84%,100%{opacity:0}}
+@keyframes iPowF{to{stroke-dashoffset:-14}}
+@keyframes iBat{0%,54%{opacity:1;transform:translateY(30px)}86%,92%{opacity:1;transform:translateY(0)}98%,100%{opacity:0;transform:translateY(0)}}
+@keyframes iWhisk{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+@keyframes iJig{0%,100%{transform:none}50%{transform:translateY(1px)}}
+@keyframes iWave{to{transform:translateX(-48px)}}
+@keyframes iLump{0%{opacity:1;transform:none}45%{opacity:1}70%,92%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@keyframes iHand{to{transform:rotate(360deg)}}
+@keyframes iSweep{0%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}
+@keyframes iRise{0%{transform:translateY(12px)}80%,94%{transform:none}100%{transform:translateY(12px)}}
+@keyframes iBub{0%,30%{opacity:0;transform:translateY(12px)}50%,90%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px)}}
+@keyframes iLid{0%,8%{transform:rotate(25deg)}18%,66%{transform:none}78%,100%{transform:rotate(25deg)}}
+@keyframes iFlip{0%,24%{transform:none}36%,46%{transform:scaleY(-1)}58%,100%{transform:none}}
+@keyframes iWaf{0%,62%{opacity:0}63%,92%{opacity:1}98%,100%{opacity:0}}
+@keyframes iBatt{0%,17%{opacity:1}18%,96%{opacity:0}100%{opacity:1}}
+@media(max-width:699px){.bw-ill{aspect-ratio:2/1}}
