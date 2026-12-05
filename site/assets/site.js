@@ -3,6 +3,7 @@
   var d=document, html=d.documentElement, body=d.body;
   html.classList.remove('no-js');html.classList.add('js');
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bound=window.__bwdBound||(window.__bwdBound={});
 
   /* menu sheet */
   var sheet=d.getElementById('bwn-sheet'), openBtn=d.querySelector('[data-menu-open]'), lastFocus=null;
@@ -12,7 +13,8 @@
   function unlock(){if(!html.classList.contains('bw-locked'))return;var sb=html.style.scrollBehavior;html.style.scrollBehavior='auto';html.classList.remove('bw-locked');body.classList.remove('bw-lock');body.style.top='';window.scrollTo(0,lockY);html.style.scrollBehavior=sb;}
   function openMenu(){if(sheet.classList.contains('is-open'))return;lastFocus=d.activeElement;lock();sheet.classList.add('is-open');sheet.setAttribute('aria-hidden','false');sheet.removeAttribute('inert');openBtn.setAttribute('aria-expanded','true');setTimeout(function(){sheet.focus({preventScroll:true});},60);}
   function closeMenu(){sheet.classList.remove('is-open');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('inert','');openBtn.setAttribute('aria-expanded','false');unlock();lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});}
-  if(sheet&&openBtn){
+  if(sheet&&openBtn&&!bound.menu){
+    bound.menu=1;
     sheet.setAttribute('inert','');sheet.setAttribute('tabindex','-1');
     openBtn.addEventListener('click',openMenu);
     /* no scroll, no bounce: block touch panning on the open sheet (taps still work) */
@@ -62,7 +64,8 @@
 
   /* home hero: LayerSlider-like autoplay, 5s, entrance on each slide */
   var sl=d.querySelector('[data-slides]');
-  if(sl){
+  if(sl&&!bound.heroLS){
+    bound.heroLS=1;
     var slides=sl.querySelectorAll('.bw-ls-slide'), cur=0, timer=null, first=true;
     function go(i){
       cur=(i+slides.length)%slides.length;
@@ -83,7 +86,8 @@
 
   /* mixstack: scroll-scrubbed, rAF-throttled, no layout reads in the loop */
   var stacks=d.querySelectorAll('.bw-mixstack');
-  if(stacks.length&&!reduce){
+  if(stacks.length&&!reduce&&!bound.mix){
+    bound.mix=1;
     stacks.forEach(function(el){
       var L=el.querySelector('.bw-ms-l'), R=el.querySelector('.bw-ms-r'), P=el.querySelector('.bw-ms-p');
       if(!L||!R||!P)return;
@@ -166,7 +170,8 @@
 
   /* ingredients stepper: pinned with position:sticky, point changes with scroll progress (passive, no hijack) */
   var track=d.querySelector('.bw-ingtrack');
-  if(track&&!reduce){
+  if(track&&!reduce&&!bound.ing&&!track.style.getPropertyValue('--ing-n')){
+    bound.ing=1;
     var items=track.querySelectorAll('.bw-ingitem'),dots=track.querySelectorAll('.bw-ingdots span'),curI=0,tk2=false,snapT=null,touching=false,top0=0,th=0;
     var n=items.length||4;
     track.style.setProperty('--ing-n', n);
