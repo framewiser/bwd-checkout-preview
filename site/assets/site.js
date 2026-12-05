@@ -62,7 +62,7 @@
     rv.forEach(function(el){io.observe(el);});
   } else rv.forEach(function(el){el.classList.add('in');});
 
-  /* home hero: LayerSlider-like autoplay, 5s, entrance on each slide */
+  /* home hero: LayerSlider-like autoplay, first change ~5s after first paint (not window.load) */
   var sl=d.querySelector('[data-slides]');
   if(sl&&!bound.heroLS){
     bound.heroLS=1;
@@ -77,8 +77,36 @@
       });
       first=false;
     }
-    function play(){if(reduce)return;stop();timer=setInterval(function(){go(cur+1);},5000);}
-    function stop(){if(timer)clearInterval(timer);timer=null;}
+    function preloadHero(){
+      sl.querySelectorAll('img').forEach(function(im){
+        try{im.loading='eager';}catch(e){}
+        try{var n=new Image();n.src=im.currentSrc||im.getAttribute('src')||im.src;}catch(e){}
+        if(typeof im.decode==='function')im.decode().catch(function(){});
+      });
+    }
+    function stop(){if(timer){clearTimeout(timer);clearInterval(timer);}timer=null;}
+    function paintTime(){
+      var t=0;
+      try{
+        var ps=performance.getEntriesByType&&performance.getEntriesByType('paint');
+        if(ps)for(var i=0;i<ps.length;i++)if(ps[i].startTime)t=Math.max(t,ps[i].startTime);
+      }catch(e){}
+      return t;
+    }
+    function play(){
+      if(reduce)return;
+      stop();
+      function arm(){
+        var wait=Math.max(0,5000-(performance.now()-paintTime()));
+        timer=setTimeout(function(){
+          go(cur+1);
+          timer=setInterval(function(){go(cur+1);},5000);
+        },wait);
+      }
+      if(paintTime())arm();
+      else requestAnimationFrame(function(){requestAnimationFrame(arm);});
+    }
+    preloadHero();
     d.addEventListener('visibilitychange',function(){d.hidden?stop():play();});
     go(0);play();
   }
@@ -171,7 +199,8 @@
   /* ingredients stepper: sticky pin + document-scoped snap (stop:always on step anchors)
      and a one-step-per-gesture lock, so a fast flick cannot skip. */
   var track=d.querySelector('.bw-ingtrack');
-  if(track&&!reduce&&!bound.ing){
+  if(track&&!reduce&&!bound.ingLock){
+    bound.ingLock=1;
     bound.ing=1;
     var items=track.querySelectorAll('.bw-ingitem'),dots=track.querySelectorAll('.bw-ingdots span'),curI=0,tk2=false,top0=0,th=0,dests=[],coolUntil=0,tActive=false,tStartY=0,tStartI=0,tLocked=false;
     var n=items.length||4;
@@ -200,7 +229,7 @@
         for(var i=0;i<=n;i++) dests.push(Math.round(top0+(i/n)*span));
       }
     }
-    function setI(i){if(i<0)i=0;if(i>n-1)i=n-1;if(i===curI)return;curI=i;for(var k=0;k<n;k++){items[k].classList.toggle('on',k===i);if(dots[k])dots[k].classList.toggle('on',k===i);}}
+    function setI(i){if(i<0)i=0;if(i>n-1)i=n-1;curI=i;for(var k=0;k<n;k++){items[k].classList.toggle('on',k===i);if(dots[k])dots[k].classList.toggle('on',k===i);}}
     function stepAt(y){
       if(!dests.length)return 0;
       if(y<dests[0]-2)return 0;
@@ -212,47 +241,82 @@
       if(!dests.length)return false;
       return y>=dests[0]-4 && y<dests[n]-4;
     }
-    function upd2(){tk2=false;setI(stepAt(yNow()));}
+    function upd2(){tk2=false;var i=(movingTo!=null)?curI:stepAt(yNow());setI(i);requestAnimationFrame(function(){setI(movingTo!=null?curI:stepAt(yNow()));});}
+    var movingTo=null, moveTimer=null;
     function goStep(i,behavior){
       cacheIng();
-      if(i<0){window.scrollTo({top:Math.max(0,(dests[0]||top0)-32),behavior:behavior||'smooth'});return;}
-      if(i>=n){window.scrollTo({top:dests[n]||(top0+th-window.innerHeight),behavior:behavior||'smooth'});return;}
+      if(i<0){movingTo=null;window.scrollTo({top:Math.max(0,(dests[0]||top0)-32),behavior:behavior||'smooth'});return;}
+      if(i>=n){movingTo=null;window.scrollTo({top:dests[n]||(top0+th-window.innerHeight),behavior:behavior||'smooth'});return;}
       setI(i);
       coolUntil=performance.now()+600;
       var dest=dests[i];
+      movingTo=dest;
+      if(moveTimer)clearTimeout(moveTimer);
+      moveTimer=setTimeout(function(){movingTo=null;},800);
       window.scrollTo({top:dest,behavior:behavior||'smooth'});
     }
-    window.addEventListener('scroll',function(){if(!tk2){tk2=true;requestAnimationFrame(upd2);}},{passive:true});
+    var gestureUsed=false, lastGesture=0;
+    function pinRect(){var pin=track.querySelector('.bw-ingpin');return pin?pin.getBoundingClientRect():null;}
+    function pinStuck(){var r=pinRect();return !!r && r.top<=4 && r.bottom>=window.innerHeight-8;}
+    function pinApproaching(){var r=pinRect();return !!r && r.top>4 && r.top<window.innerHeight;}
+    function sameGesture(){
+      var now=performance.now();
+      if(now<coolUntil)return true;
+      if(gestureUsed && now-lastGesture<220)return true;
+      return false;
+    }
+    function markGesture(){gestureUsed=true;lastGesture=performance.now();}
+    function refreshGesture(keep){
+      lastGesture=performance.now();
+      if(!keep && performance.now()>=coolUntil)gestureUsed=false;
+    }
+    window.addEventListener('scroll',function(){
+      if(movingTo!=null && Math.abs(yNow()-movingTo)<3)movingTo=null;
+      if(!tk2){tk2=true;requestAnimationFrame(upd2);}
+    },{passive:true});
     window.addEventListener('resize',function(){cacheIng();upd2();},{passive:true});
+    d.querySelectorAll('img').forEach(function(im){if(!im.complete)im.addEventListener('load',function(){cacheIng();},{once:true,passive:true});});
+    if('ResizeObserver' in window)try{new ResizeObserver(function(){cacheIng();}).observe(track);}catch(e){}
     window.addEventListener('wheel',function(e){
       if(html.hasAttribute('data-nosnap'))return;
       cacheIng();
-      var y=yNow(), i=stepAt(y);
-      if(!pinnedAt(y))return;
-      if(i===0 && e.deltaY<0 && y<=dests[0]+8)return;
-      if(i===n-1 && e.deltaY>0)return;
-      if(!e.cancelable)return;
-      e.preventDefault();
-      e.stopPropagation();
-      if(performance.now()<coolUntil)return;
-      if(Math.abs(e.deltaY)<2)return;
-      goStep(i+(e.deltaY>0?1:-1));
+      var y=yNow(), dir=e.deltaY>0?1:(e.deltaY<0?-1:0);
+      if(!dir||Math.abs(e.deltaY)<2)return;
+      var i=stepAt(y);
+      var fromAbove=dir>0 && (pinApproaching() || (y<dests[0] && y>dests[0]-window.innerHeight));
+      var stuck=pinStuck()||pinnedAt(y);
+      if(!stuck && !fromAbove)return;
+      if(i===0 && dir<0 && y<=dests[0]+8 && !pinApproaching())return;
+      if(stuck && i===n-1 && dir>0)return;
+      if(e.cancelable){e.preventDefault();e.stopPropagation();}
+      var now=performance.now();
+      var continuing=movingTo!=null || (gestureUsed && (now<coolUntil || now-lastGesture<220));
+      lastGesture=now;
+      if(continuing){
+        var hold=movingTo!=null?movingTo:(dests[fromAbove?0:i]);
+        if(!e.cancelable && hold!=null)window.scrollTo({top:hold,behavior:'auto'});
+        return;
+      }
+      markGesture();
+      if(fromAbove && !stuck)goStep(0);
+      else goStep(i+dir);
     },{passive:false,capture:true});
     window.addEventListener('touchstart',function(e){
       if(html.hasAttribute('data-nosnap')||!e.touches||!e.touches.length){tActive=false;tLocked=false;return;}
       cacheIng();
       var y=yNow();
-      tActive=pinnedAt(y);
+      tActive=pinnedAt(y)||pinStuck()||pinApproaching();
       tLocked=false;
       tStartY=e.touches[0].clientY;
       tStartI=stepAt(y);
+      if(pinApproaching() && !pinnedAt(y)) tStartI=-1;
     },{passive:true,capture:true});
     window.addEventListener('touchmove',function(e){
       if(!tActive||html.hasAttribute('data-nosnap'))return;
       if(!e.touches||!e.touches.length)return;
       var dy=tStartY-e.touches[0].clientY;
-      if(tStartI===0 && dy<0 && yNow()<=dests[0]+8){tActive=false;return;}
-      if(tStartI===n-1 && dy>0){tActive=false;return;}
+      if(tStartI<=0 && dy<0 && yNow()<=dests[0]+8 && !pinApproaching()){tActive=false;return;}
+      if(tStartI===n-1 && dy>0 && (pinStuck()||pinnedAt(yNow()))){tActive=false;return;}
       if(Math.abs(dy)<8 && !tLocked)return;
       tLocked=true;
       if(e.cancelable){e.preventDefault();e.stopPropagation();}
@@ -264,9 +328,11 @@
       var dy=tStartY-cy;
       if(!tLocked && Math.abs(dy)<40){tLocked=false;return;}
       tLocked=false;
-      if(performance.now()<coolUntil){goStep(tStartI);return;}
-      if(Math.abs(dy)<40){goStep(tStartI);return;}
-      goStep(tStartI+(dy>0?1:-1));
+      if(sameGesture()){if(tStartI>=0)goStep(tStartI);return;}
+      if(Math.abs(dy)<40){if(tStartI>=0)goStep(tStartI);return;}
+      markGesture();
+      if(tStartI<0 && dy>0)goStep(0);
+      else goStep(tStartI+(dy>0?1:-1));
     },{passive:true,capture:true});
     cacheIng();upd2();
   }
