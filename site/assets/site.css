@@ -626,21 +626,28 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   .js .bw-ingsec.bw-band{background:transparent}
   .js .bw-ingsec{padding-top:0;padding-bottom:0}
   .js .bw-ingtrack{height:calc(100svh + (var(--ing-n,4) * 90svh));background:transparent}
-  .js .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:0;overflow:hidden;background:var(--navy)}
-  .js .bw-ingstage{background:transparent;width:100%;display:flex;flex-direction:column;align-items:center;padding:0;color:#fff}
+  .js .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;overflow:hidden;background:var(--navy)}
+  .js .bw-ingstage{background:transparent;width:100%;display:flex;flex-direction:column;align-items:center;padding:0;color:#fff;margin-top:auto}
   .js .bw-ingtop{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;justify-content:flex-start;gap:clamp(10px,2svh,16px)}
   .js .bw-ingtop .bw-head{margin-bottom:0}
+  .js .bw-ingtop .bw-h2{margin-bottom:0!important;font-size:clamp(48px,12.4vw,64px)}
   .js .bw-ing{display:grid;grid-template-columns:1fr;grid-template-areas:"s";width:100%}
   .js .bw-ingitem{grid-area:s;opacity:0;transform:translateY(16px);transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
   .js .bw-ingitem.on{opacity:1;transform:none}
-  .js .bw-ingitem .bw-ii{width:clamp(96px,14svh,132px);height:auto}
+  .js .bw-ingitem .bw-ii{width:clamp(120px,18svh,152px);height:auto}
   .js .bw-ingdots{display:flex;gap:8px;justify-content:center}
   .js .bw-ingdots span{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.35);transition:width .4s var(--ease),background .3s;corner-shape:round}
   .js .bw-ingdots span.on{width:24px;background:#fff}
   .js .bw-row{position:relative;z-index:1;margin-top:clamp(8px,1.6svh,16px);margin-bottom:0;padding-bottom:22px;width:min(100%,720px);flex:0 0 auto}
   .js .bw-row img{position:relative;z-index:1;display:block}
   .js .bw-row::after{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;top:calc(100% - 40px);height:40px;background:var(--navy-d);z-index:2;pointer-events:none}
-  @media(min-width:900px){.js .bw-ingtrack{height:calc(100svh + (var(--ing-n,4) * 80svh))}.js .bw-row{padding-bottom:24px}.js .bw-row::after{top:calc(100% - 44px);height:44px}}
+  @media(min-width:900px){
+    .js .bw-ingtrack{height:calc(100svh + (var(--ing-n,4) * 80svh))}
+    .js .bw-ingtop .bw-h2{font-size:clamp(56px,5vw,72px)}
+    .js .bw-ingitem .bw-ii{width:clamp(112px,14svh,140px)}
+    .js .bw-row{padding-bottom:24px}
+    .js .bw-row::after{top:calc(100% - 44px);height:44px}
+  }
   /* icon loops (only the visible point animates) */
   .bw-ingitem.on .i-coin{animation:iCoin 1.8s cubic-bezier(.5,0,.75,0) infinite}
   .bw-ingitem.on .i-steam path{animation:iSteam 2.4s ease-in-out infinite}
