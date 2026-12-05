@@ -45,8 +45,19 @@ html{
   -webkit-text-size-adjust:100%;
 }
 @media(min-width:900px){html{--ing-step:80svh}}
-html.bwd-ing-snap{scroll-snap-type:y proximity;scroll-padding-top:0}
-html.bwd-ing-plain,html.bwd-ing-plain.bwd-ing-snap{scroll-snap-type:none}
+html.bwd-ing-snap,html.bwd-ing-snap body{scroll-snap-type:y proximity;scroll-padding-top:0}
+html.bwd-ing-plain,html.bwd-ing-plain.bwd-ing-snap,html.bwd-ing-plain body{scroll-snap-type:none}
+/* Do not set overflow-x:clip on html/body: on WebKit that makes body the
+   only scrollport (html.scrollHeight collapses to the viewport), so snap on
+   html never fires. Force visible on sticky ancestors so a theme/header
+   overflow-x:clip cannot compute overflow-y to auto and unstick the stage. */
+html.bwd-ing-snap #wrapper,html.bwd-ing-snap main,html.bwd-ing-snap #content,html.bwd-ing-snap #bwd-p{overflow-x:visible!important;overflow-y:visible!important}
+/* These selectors start with html.bwd-ing-snap so they stay unscoped and
+   beat a stale header/footer bundle (live footer still sets the track to
+   100svh+150svh and restyles the pin, which unsticks the stage before point 4). */
+html.bwd-ing-snap #bwd-p .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,90svh)))!important;background:transparent}
+html.bwd-ing-snap #bwd-p .bw-ingsnap{position:absolute;left:0;top:calc(var(--s,0) * var(--ing-step,90svh));width:1px;height:var(--ing-step,90svh);pointer-events:none;visibility:hidden;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
+html.bwd-ing-snap #bwd-p .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0!important;overflow:hidden;background:var(--navy);justify-content:flex-end}
 @media (prefers-reduced-motion:reduce){html.bwd-ing-snap{scroll-snap-type:none}}
 *,*::before,*::after{box-sizing:border-box}
 body.bw{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.6 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
