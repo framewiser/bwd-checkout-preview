@@ -31,7 +31,6 @@
 
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
-@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body.bw{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.6 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 body.bw.bw-lock{overflow:hidden}
 .bw main{display:block;overflow-x:clip}
@@ -612,10 +611,8 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 
 .bwn-tile{white-space:nowrap}@media(max-width:380px){.bwn-tile{font-size:14px;gap:8px;padding:0 12px}}
 
-/* document-scoped snap: proximity so the rest of the page stays free; stop:always on step anchors only */
-html.bwd-ing-snap{scroll-snap-type:y proximity}
-@media (prefers-reduced-motion:reduce){html.bwd-ing-snap{scroll-snap-type:none}}
-/* ingredients: pinned one-at-a-time stepper (sticky track), stacked without JS or with reduced motion */
+/* ingredients: pinned one-at-a-time stepper (sticky track), stacked without JS or with reduced motion.
+   No document scroll-snap: page scroll stays native outside the pin. */
 .bw-ingsec{padding-bottom:0}
 .bw-ing{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3) var(--s2)}
 .bw-ingitem{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;color:#fff}
@@ -629,14 +626,14 @@ html.bwd-ing-snap{scroll-snap-type:y proximity}
   .js .bw-ingsec.bw-band{background:transparent}
   .js .bw-ingsec{padding-top:0;padding-bottom:0}
   .js .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,90svh)));--ing-step:90svh;background:transparent}
-  .js .bw-ingsnap{position:absolute;left:0;top:calc(var(--s,0) * var(--ing-step,90svh));width:1px;height:1px;pointer-events:none;visibility:hidden;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:-16px}
+  .js .bw-ingsnap{position:absolute;left:0;top:calc(var(--s,0) * var(--ing-step,90svh));width:1px;height:1px;pointer-events:none;visibility:hidden}
   .js .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;overflow:hidden;background:var(--navy)}
   .js .bw-ingstage{background:transparent;width:100%;display:flex;flex-direction:column;align-items:center;padding:0;color:#fff;margin-top:auto}
   .js .bw-ingtop{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;justify-content:flex-start;gap:clamp(10px,2svh,16px)}
   .js .bw-ingtop .bw-head{margin-bottom:0}
   .js .bw-ingtop .bw-h2{margin-bottom:0!important;font-size:clamp(48px,12.4vw,64px)}
   .js .bw-ing{display:grid;grid-template-columns:1fr;grid-template-areas:"s";width:100%}
-  .js .bw-ingitem{grid-area:s;opacity:0;transform:translateY(16px);transition:opacity .45s var(--ease),transform .45s var(--ease);pointer-events:none}
+  .js .bw-ingitem{grid-area:s;opacity:0;transform:translateY(16px);transition:opacity .65s var(--ease),transform .65s var(--ease);pointer-events:none}
   .js .bw-ingitem.on{opacity:1;transform:none}
   .js .bw-ingitem .bw-ii{width:clamp(120px,18svh,152px);height:auto}
   .js .bw-ingdots{display:flex;gap:8px;justify-content:center}
