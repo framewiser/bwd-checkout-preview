@@ -33,37 +33,53 @@
    NO scroll-snap anywhere on the page (r32): the browser scrolls freely and
    the stepper is a sticky stage inside a tall track. The active point is read
    from the track position by a passive rAF scroll listener (site.js).
-   --ing-step : scroll distance per point (70-90svh; svh tracks the phone UI).
+   --ing-step : scroll distance per point (fixed px from 100lvh at load; toolbar ignored).
    --ing-trans: card fade duration (opacity + transform only).
    Kill switch: add class "bwd-ing-plain" on <html> (or BWD_ING=false in site.js).
    ======================================================================== */
 html{
-  --ing-step:80svh;
+  --ing-step:80lvh;
   --ing-trans:400ms;
   scroll-padding-top:16px;
   -webkit-text-size-adjust:100%;
 }
-@media(min-width:900px){html{--ing-step:75svh}}
-/* Horizontal guard: overflow-x:clip (never hidden) on the content wrappers.
-   clip is not a scroll container, so position:sticky keeps working; overflow-y
-   stays visible. Old Safari (<16) has no clip: the declaration is dropped and
-   the theme's body overflow-x:hidden plus the source fixes below apply, which
-   never touch sticky ancestors. */
-#bwd-p,.bw-main{overflow-x:clip;overflow-y:visible}
+@media(min-width:900px){html{--ing-step:75lvh}}
+/* Horizontal clip lives only on .bw-mixsec (and the product strip). Sticky ancestors stay overflow:visible so iOS does not jitter the pinned stage. */
+#bwd-p,.bw-main{overflow-x:visible;overflow-y:visible}
 /* Source fix: mix decor waffles are translated by the scroll scrub; clip them
    inside their own section instead of widening the page. */
 .bw-mixsec{overflow-x:clip;overflow-y:visible}
 @supports not (overflow:clip){.bw-mixsec{overflow:hidden}}
 /* Unscoped (start with html.bwd-ing-on) so a home-only paste beats stale footer CSS */
-/* --ing-step is also set on the track itself so an old header/footer bundle that sets it on .bw-ingtrack (r28) cannot win. Tune the travel per point HERE (70-90svh). */
-html.bwd-ing-on #bwd-p .bw-ingtrack{--ing-step:80svh}
-@media(min-width:900px){html.bwd-ing-on #bwd-p .bw-ingtrack{--ing-step:75svh}}
-html.bwd-ing-on #bwd-p .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,80svh)))!important;background:transparent}
-html.bwd-ing-on #bwd-p .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0!important;overflow:hidden;background:var(--navy)}
+/* --ing-step is also set on the track itself so an old header/footer bundle that sets it on .bw-ingtrack (r28) cannot win. Tune the travel per point HERE (JS sets a fixed px value from 100lvh at load). */
+/* Stable px (set by JS once). Fallback lvh does not change when the iOS toolbar animates. */
+html.bwd-ing-on{--ing-vh:100lvh;--ing-step:80lvh}
+@media(min-width:900px){html.bwd-ing-on{--ing-step:75lvh}}
+html.bwd-ing-on #bwd-p .bw-ingtrack{position:relative;height:calc(var(--ing-vh,100lvh) + (var(--ing-n,4) * var(--ing-step,80lvh)))!important;background:transparent;transform:none;filter:none;will-change:auto}
+html.bwd-ing-on #bwd-p .bw-ingpin{position:sticky;top:0;height:var(--ing-vh,100lvh);display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0!important;overflow:hidden;background:var(--navy);transform:none;filter:none;box-shadow:none;transition:none;will-change:auto}
+/* Do not clip overflow on sticky ancestors — iOS Safari jitters position:sticky inside overflow-x:clip. Mix decor is clipped on .bw-mixsec only. */
+html.bwd-js #bwd-p,html.bwd-js #bwd-p .bw-main,html.bwd-js #wrapper,html.bwd-js main,html.bwd-js #content{overflow-x:visible!important;overflow-y:visible!important}
+
+/* Unscoped (html.bwd-js #bwd-p) so a home-only CSS paste beats a stale footer */
+html.bwd-js #bwd-p .bw-mixsec{overflow-x:clip;overflow-y:visible;padding-top:8px;padding-bottom:24px}
+@media(min-width:900px){html.bwd-js #bwd-p .bw-mixsec{padding-top:16px;padding-bottom:32px}}
+html.bwd-js #bwd-p .bw-mixsec .bw-actions{margin-top:24px;margin-bottom:0}
+html.bwd-js #bwd-p .bw-mixstack img{filter:none;box-shadow:none;mix-blend-mode:normal;will-change:auto}
+html.bwd-js #bwd-p .bw-mixstack .bw-ms-p{z-index:3;opacity:0;transform:scale(.94)}
+html.bwd-js #bwd-p .bw-mixstack .bw-ms-l{z-index:1;opacity:0;transform:translate(22%,4%) rotate(8deg) scale(.88)}
+html.bwd-js #bwd-p .bw-mixstack .bw-ms-r{z-index:1;opacity:0;transform:translate(-22%,8%) rotate(-8deg) scale(.88)}
+html.bwd-js #bwd-p .bw-mixstack.in .bw-ms-p,html.bwd-js #bwd-p .bw-mixstack.in .bw-ms-l,html.bwd-js #bwd-p .bw-mixstack.in .bw-ms-r{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){
+  html.bwd-js #bwd-p .bw-mixstack .bw-ms-w,html.bwd-js #bwd-p .bw-mixstack .bw-ms-p{transition:opacity 550ms ease-out,transform 550ms ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+  html.bwd-js #bwd-p .bw-mixstack .bw-ms-w,html.bwd-js #bwd-p .bw-mixstack .bw-ms-p{opacity:1;transform:none;transition:none}
+}
+
 *,*::before,*::after{box-sizing:border-box}
-body.bw{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.6 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body.bw{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.6 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body.bw.bw-lock{overflow:hidden}
-.bw main{display:block;overflow-x:clip}
+.bw main{display:block}
 .bw img{max-width:100%;height:auto;display:block}
 .bw a{color:inherit}
 .bw h1,.bw h2,.bw h3{font-family:"Passion One",Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.95;letter-spacing:.01em;color:var(--navy);margin:0}
@@ -219,12 +235,22 @@ a.bw-card:hover,.bw-card--hover:hover{transform:translateY(-4px);box-shadow:var(
 @media(min-width:700px){.bw-cat{flex-direction:row;gap:16px;min-height:112px;padding:24px}.bw-cat img{width:64px;height:64px}.bw-cat span{font-size:16px}}
 .bw-cat:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 
-/* home: mixstack, scroll-scrubbed (rAF), transform/opacity only, no clip */
-.bw-mixsec{overflow-x:clip;overflow-y:visible}
+/* home: mixstack, one-shot CSS entrance (no scroll-scrub). */
+.bw-mixsec{overflow-x:clip;overflow-y:visible;padding-top:8px;padding-bottom:24px}
+@media(min-width:900px){.bw-mixsec{padding-top:16px;padding-bottom:32px}}
+.bw-mixsec .bw-actions{margin-top:24px;margin-bottom:0}
 .bw-mixstack{position:relative;width:100%;max-width:800px;margin:0 auto;aspect-ratio:800/850;overflow:visible}
-.bw-mixstack img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;filter:none;box-shadow:none;will-change:transform,opacity}
-.bw-mixstack .bw-ms-p{z-index:3}
-.bw-mixstack .bw-ms-w{z-index:1}
+.bw-mixstack img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;filter:none;box-shadow:none;mix-blend-mode:normal;backdrop-filter:none;-webkit-backdrop-filter:none}
+.bw-mixstack .bw-ms-p{z-index:3;opacity:0;transform:scale(.94)}
+.bw-mixstack .bw-ms-l{z-index:1;opacity:0;transform:translate(22%,4%) rotate(8deg) scale(.88)}
+.bw-mixstack .bw-ms-r{z-index:1;opacity:0;transform:translate(-22%,8%) rotate(-8deg) scale(.88)}
+.bw-mixstack.in .bw-ms-p,.bw-mixstack.in .bw-ms-l,.bw-mixstack.in .bw-ms-r{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){
+  .bw-mixstack .bw-ms-w,.bw-mixstack .bw-ms-p{transition:opacity 550ms ease-out,transform 550ms ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+  .bw-mixstack .bw-ms-w,.bw-mixstack .bw-ms-p{opacity:1;transform:none;transition:none}
+}
 @media (prefers-reduced-motion:reduce){
   .bw-mixstack .bw-ms-w,.bw-mixstack .bw-ms-p{opacity:1;transform:none!important;animation:none!important;will-change:auto}
 }
@@ -654,15 +680,15 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   .js .bw-ingsec.bw-band{background:transparent}
   .js .bw-ingsec{padding-top:0;padding-bottom:0}
-  .js .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,80svh)));background:transparent}
-  .js .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;overflow:hidden;background:var(--navy)}
+  .js .bw-ingtrack{position:relative;height:calc(var(--ing-vh,100lvh) + (var(--ing-n,4) * var(--ing-step,80lvh)));background:transparent;transform:none}
+  .js .bw-ingpin{position:sticky;top:0;height:var(--ing-vh,100lvh);display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;overflow:hidden;background:var(--navy);transform:none;filter:none;box-shadow:none;transition:none;will-change:auto}
   .js .bw-ingstage{background:transparent;width:100%;display:flex;flex-direction:column;align-items:center;padding:0;color:#fff;margin-top:auto}
   .js .bw-ingtop{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;justify-content:flex-start;gap:clamp(10px,2svh,16px)}
   .js .bw-ingtop .bw-head{margin-bottom:0}
   .js .bw-ingtop .bw-h2{margin-bottom:0!important;font-size:clamp(48px,12.4vw,64px)}
   .js .bw-ing{display:grid;grid-template-columns:1fr;grid-template-areas:"s";width:100%}
-  .js .bw-ingitem{grid-area:s;opacity:0;transform:translateY(16px);transition:opacity var(--ing-trans,400ms) var(--ease),transform var(--ing-trans,400ms) var(--ease);pointer-events:none;will-change:opacity,transform}
-  .js .bw-ingitem.on{opacity:1;transform:none}
+  .js .bw-ingitem{grid-area:s;opacity:0;transform:translateZ(0) translateY(8px);transition:opacity var(--ing-trans,400ms) ease-out,transform var(--ing-trans,400ms) ease-out;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .js .bw-ingitem.on{opacity:1;transform:translateZ(0)}
   .js .bw-ingitem .bw-ii{width:clamp(120px,18svh,152px);height:auto}
   .js .bw-ingdots{display:flex;gap:8px;justify-content:center}
   .js .bw-ingdots span{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.35);transition:width .4s var(--ease),background .3s;corner-shape:round}
@@ -684,9 +710,10 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 }
 /* kill switch: html.bwd-ing-plain drops the sticky stack, showing a normal grid */
 html.bwd-ing-plain .js .bw-ingtrack,html.bwd-ing-plain.bwd-js .bw-ingtrack{height:auto;position:relative}
-html.bwd-ing-plain .js .bw-ingpin,html.bwd-ing-plain.bwd-js .bw-ingpin{position:relative;height:auto;overflow:visible}
-html.bwd-ing-plain .js .bw-ing,html.bwd-ing-plain.bwd-js .bw-ing{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:none}
-html.bwd-ing-plain .js .bw-ingitem,html.bwd-ing-plain.bwd-js .bw-ingitem{grid-area:auto;opacity:1;transform:none;pointer-events:auto;will-change:auto;position:relative}
+html.bwd-ing-plain .js .bw-ingpin,html.bwd-ing-plain.bwd-js .bw-ingpin{position:relative;height:auto;overflow:visible;transform:none}
+html.bwd-ing-plain .js .bw-ing,html.bwd-ing-plain.bwd-js .bw-ing{display:flex;flex-direction:column;grid-template-areas:none;gap:var(--s4)}
+html.bwd-ing-plain .js .bw-ingitem,html.bwd-ing-plain.bwd-js .bw-ingitem{grid-area:auto;opacity:0;transform:translateZ(0) translateY(8px);pointer-events:auto;will-change:auto;position:relative;transition:opacity 500ms ease-out,transform 500ms ease-out}
+html.bwd-ing-plain .js .bw-ingitem.in,html.bwd-ing-plain.bwd-js .bw-ingitem.in,html.bwd-ing-plain .js .bw-ingitem.on,html.bwd-ing-plain.bwd-js .bw-ingitem.on{opacity:1;transform:translateZ(0)}
 @media(min-width:900px){html.bwd-ing-plain .js .bw-ing,html.bwd-ing-plain.bwd-js .bw-ing{grid-template-columns:repeat(4,1fr)}}
 @keyframes iCoin{0%{transform:translateY(-6px);opacity:0}15%{opacity:1}70%{transform:translateY(24px);opacity:1}85%,100%{transform:translateY(28px);opacity:0}}
 @keyframes iSteam{0%,100%{transform:translateY(4px);opacity:0}40%{opacity:1}80%{transform:translateY(-6px);opacity:0}}
@@ -795,3 +822,7 @@ html.bwd-ing-plain .js .bw-ingitem,html.bwd-ing-plain.bwd-js .bw-ingitem{grid-ar
   .bwf-bar-l{display:flex;align-items:center;gap:0 24px;flex-wrap:wrap}
   .bwf-bar-r{text-align:right}
 }
+
+/* r33: keep the kit/stats block from shifting layout as you leave the stepper */
+.bw-kit,.bw-nums{overflow-anchor:none;content-visibility:visible}
+.bw-num b{font-variant-numeric:tabular-nums;min-width:4ch}

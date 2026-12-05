@@ -51,7 +51,14 @@
       L.style.transform='translateX('+lerp(-50,-98,p)+'%) scale('+lerp(.88,1,p)+') rotate('+lerp(0,-24,p)+'deg)';L.style.opacity=o;
       R.style.transform='translateX('+lerp(-50,-2,p)+'%) scale('+lerp(.88,1,p)+') rotate('+lerp(0,24,p)+'deg)';R.style.opacity=o;
       M.style.transform='translateX(-50%) scale('+lerp(1.04,1,p)+')';}
-    window.addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd);}},{passive:true});upd();
+    function onArtScroll(){if(!tk){tk=true;requestAnimationFrame(upd);}}
+    if('IntersectionObserver' in window){
+      var artOn=false;
+      new IntersectionObserver(function(es){
+        if(es[0].isIntersecting){if(!artOn){artOn=true;window.addEventListener('scroll',onArtScroll,{passive:true});upd();}}
+        else if(artOn){artOn=false;window.removeEventListener('scroll',onArtScroll);}
+      },{rootMargin:'100px 0px'}).observe(art);
+    } else {window.addEventListener('scroll',onArtScroll,{passive:true});upd();}
   }
 
   /* step illustrations: play only while on screen */
@@ -122,52 +129,39 @@
   /* === BWD_HERO_END === */
 
 
-  /* mixstack: scroll-scrubbed, rAF-throttled, no layout reads in the loop */
+  /* === BWD_MIX_START === */
+  /* mixstack: one-shot CSS entrance when the section is ~20% visible.
+     No scroll listener, no per-frame transforms, no timers. */
   var stacks=d.querySelectorAll('.bw-mixstack');
-  if(stacks.length&&!reduce&&!bound.mix){
+  if(stacks.length&&!bound.mix){
     bound.mix=1;
     stacks.forEach(function(el){
-      var L=el.querySelector('.bw-ms-l'), R=el.querySelector('.bw-ms-r'), P=el.querySelector('.bw-ms-p');
-      if(!L||!R||!P)return;
-      var y0=0,y1=1,tk=false,wc=false;
-      function cache(){
-        var top=0,n=el;
-        while(n){top+=n.offsetTop;n=n.offsetParent;}
-        var h=el.offsetHeight, vh=window.innerHeight;
-        y0=top-vh*0.85; y1=top+h-vh*0.25;
-        if(y1<=y0)y1=y0+1;
+      var imgs=el.querySelectorAll('img');
+      var sec=el.closest('.bw-mixsec')||el;
+      function clearWc(){for(var i=0;i<imgs.length;i++)imgs[i].style.willChange='auto';}
+      function arm(){
+        if(el.classList.contains('in'))return;
+        if(reduce){el.classList.add('in');return;}
+        for(var i=0;i<imgs.length;i++)imgs[i].style.willChange='transform, opacity';
+        var left=imgs.length;
+        function one(){if(--left<=0)clearWc();}
+        for(var j=0;j<imgs.length;j++)imgs[j].addEventListener('transitionend',one,{once:true});
+        el.classList.add('in');
       }
-      function apply(){
-        tk=false;
-        var y=window.pageYOffset||html.scrollTop||0;
-        var p=(y-y0)/(y1-y0);
-        if(p<0)p=0;else if(p>1)p=1;
-        p=p*p*(3-2*p);
-        var inv=1-p;
-        L.style.opacity=p; L.style.transform='translate('+(22*inv)+'%, '+(4*inv)+'%) rotate('+(8*inv)+'deg) scale('+(0.88+0.12*p)+')';
-        R.style.opacity=p; R.style.transform='translate('+(-22*inv)+'%, '+(8*inv)+'%) rotate('+(-8*inv)+'deg) scale('+(0.88+0.12*p)+')';
-        P.style.transform='scale('+(0.94+0.06*p)+')';
-        if(p>0&&p<1){if(!wc){wc=true;L.style.willChange=R.style.willChange=P.style.willChange='transform,opacity';}}
-        else if(wc){wc=false;L.style.willChange=R.style.willChange=P.style.willChange='auto';}
-      }
-      cache();
-      function onMixScroll(){if(!tk){tk=true;requestAnimationFrame(apply);}}
-      var mixWatch=false;
-      function mixWatchOn(){if(mixWatch)return;mixWatch=true;window.addEventListener('scroll',onMixScroll,{passive:true});}
-      function mixWatchOff(){if(!mixWatch)return;mixWatch=false;window.removeEventListener('scroll',onMixScroll);}
-      window.addEventListener('resize',function(){cache();apply();},{passive:true});
+      if(reduce){arm();return;}
       if('IntersectionObserver' in window){
-        new IntersectionObserver(function(en){
-          if(en[0].isIntersecting){cache();mixWatchOn();apply();}
-          else{mixWatchOff();if(L.style.willChange){L.style.willChange=R.style.willChange=P.style.willChange='auto';wc=false;}}
-        },{rootMargin:'200px 0px'}).observe(el);
-      } else mixWatchOn();
-      if(typeof L.decode==='function'){L.decode().catch(function(){});R.decode().catch(function(){});P.decode().catch(function(){});}
-      apply();
+        var io=new IntersectionObserver(function(es){
+          if(!es[0].isIntersecting)return;
+          io.disconnect();
+          arm();
+        },{threshold:0.2});
+        io.observe(sec);
+      } else arm();
     });
   }
+  /* === BWD_MIX_END === */
 
-  /* counters */
+  /* counters */  /* counters */
   var nums=d.querySelectorAll('[data-count]');
   if(nums.length&&'IntersectionObserver' in window&&!reduce){
     var co=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;co.unobserve(e.target);
@@ -213,10 +207,12 @@
   }
 
   /* === BWD_ING_START === */
-  /* ingredients stepper: sticky stage inside a tall track. No scroll-snap, no
-     anchors. The active point is read from the track position on a passive,
-     rAF-throttled scroll listener: read-only (getBoundingClientRect), no
-     scrollTo, no preventDefault, no timers. The browser owns the scroll. */
+  /* ingredients stepper: sticky stage in a tall track. No snap, no scroll
+     control, no timers. The stage is never moved by JS (no top/transform/
+     height writes on the pin, the track or their ancestors on scroll).
+     Index comes from the track's top and a fixed px step measured once
+     (toolbar-sized resizes of <150px are ignored) with 8% hysteresis
+     and no backward step while scrolling down. */
   var track=d.querySelector('.bw-ingtrack');
   if(track&&!bound.ing){
     bound.ing=1;
@@ -234,31 +230,83 @@
         if(dots[k])dots[k].classList.toggle('on',k===i);
       }
     }
+    var stableVh=0,stableVw=0,stepPx=0,lastTop=0;
+    function measureStable(force){
+      var w=window.innerWidth,h=window.innerHeight,lvh=0;
+      try{
+        var probe=d.createElement('div');
+        probe.style.cssText='position:absolute;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+        html.appendChild(probe);
+        lvh=probe.offsetHeight;
+        html.removeChild(probe);
+      }catch(err){}
+      var next=lvh||h;
+      if(!force && stableVh && w===stableVw && Math.abs(next-stableVh)<150) return;
+      stableVw=w;
+      stableVh=next||h;
+      var ratio=w>=900?0.75:0.80;
+      stepPx=Math.round(ratio*stableVh);
+      /* CSS vars on <html> at load / orientation only — never from the scroll handler */
+      html.style.setProperty('--ing-vh', stableVh+'px');
+      html.style.setProperty('--ing-step', stepPx+'px');
+    }
     function readI(){
-      var r=track.getBoundingClientRect();
-      var pinH=pin?pin.getBoundingClientRect().height:window.innerHeight;
-      var step=(r.height-pinH)/n;
-      if(!(step>1)){setI(0);return;}
-      /* point k shows while the stage has travelled [k*step,(k+1)*step) */
-      setI(Math.floor((-r.top)/step));
+      var top=track.getBoundingClientRect().top;
+      var sp=stepPx;
+      if(!(sp>1)){setI(0);return;}
+      if(top>sp*0.5){setI(0);lastTop=top;return;}
+      var raw=-top/sp;
+      var down=top<lastTop-0.5, up=top>lastTop+0.5;
+      var next=curI<0?0:curI;
+      if(down || (!up && curI<0)){
+        while(next<n-1 && raw>=(next+1+0.08)) next++;
+      } else if(up){
+        while(next>0 && raw<=(next-0.08)) next--;
+      }
+      if(raw>=n-0.08) next=n-1;
+      setI(next);
+      lastTop=top;
     }
     if(!BWD_ING||reduce||html.classList.contains('bwd-ing-plain')){
       html.classList.add('bwd-ing-plain');
       html.classList.remove('bwd-ing-on');
+      /* stacked cards, zero pinning: fade each card in once as it enters */
       setI(0);
+      if('IntersectionObserver' in window){
+        [].forEach.call(items,function(el){
+          var io=new IntersectionObserver(function(es){
+            if(!es[0].isIntersecting)return;
+            io.disconnect();
+            el.classList.add('in');
+          },{threshold:0.2});
+          io.observe(el);
+        });
+      } else {
+        [].forEach.call(items,function(el){el.classList.add('in');});
+      }
     } else {
       html.classList.add('bwd-ing-on');
       html.classList.remove('bwd-ing-plain');
+      measureStable(true);
       setI(0);
-      var ingTick=false;
+      var ingTick=false,ingOn=false;
       function onIngScroll(){
         if(ingTick)return;
         ingTick=true;
         requestAnimationFrame(function(){ingTick=false;readI();});
       }
-      window.addEventListener('scroll',onIngScroll,{passive:true});
-      window.addEventListener('resize',onIngScroll,{passive:true});
-      window.addEventListener('pageshow',onIngScroll,{passive:true});
+      function ingListen(on){
+        if(on){if(!ingOn){ingOn=true;window.addEventListener('scroll',onIngScroll,{passive:true});}}
+        else if(ingOn){ingOn=false;window.removeEventListener('scroll',onIngScroll);}
+      }
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(function(es){
+          ingListen(es[0].isIntersecting);
+          if(es[0].isIntersecting)readI();
+        },{rootMargin:'200px 0px'}).observe(track);
+      } else ingListen(true);
+      window.addEventListener('resize',function(){measureStable(false);onIngScroll();},{passive:true});
+      window.addEventListener('pageshow',function(){measureStable(false);onIngScroll();},{passive:true});
       readI();
     }
   }
