@@ -197,7 +197,8 @@
   }
 
   /* ingredients stepper: sticky pin + document-scoped snap (stop:always on step anchors)
-     and a one-step-per-gesture lock, so a fast flick cannot skip. */
+     and a one-step-per-gesture lock. A scroll that would land past the next anchor is
+     clamped back, so zoom, DPR or a huge delta cannot skip a step. */
   var track=d.querySelector('.bw-ingtrack');
   if(track&&!reduce&&!bound.ingLock){
     bound.ingLock=1;
@@ -218,6 +219,7 @@
     function yNow(){return window.pageYOffset||html.scrollTop||0;}
     function padTop(){var p=parseFloat(getComputedStyle(html).scrollPaddingTop);return isFinite(p)?p:0;}
     function destOf(el){var m=parseFloat(getComputedStyle(el).scrollMarginTop);if(!isFinite(m))m=0;return Math.round(el.getBoundingClientRect().top+yNow()-padTop()-m);}
+    var destKey='';
     function cacheIng(){
       var snaps=track.querySelectorAll('.bw-ingsnap');
       top0=destOf(track);th=track.offsetHeight;
@@ -228,6 +230,13 @@
         dests=[];
         for(var i=0;i<=n;i++) dests.push(Math.round(top0+(i/n)*span));
       }
+      var key=dests.join(',');
+      if(key!==destKey){
+        destKey=key;
+        holdDest=null;movingTo=null;
+        lastSettledI=stepAt(yNow());
+        lastY=yNow();
+      }
     }
     function setI(i){if(i<0)i=0;if(i>n-1)i=n-1;curI=i;for(var k=0;k<n;k++){items[k].classList.toggle('on',k===i);if(dots[k])dots[k].classList.toggle('on',k===i);}}
     function stepAt(y){
@@ -237,86 +246,161 @@
       for(var k=0;k<n;k++) if(y>=dests[k]-2) i=k;
       return i;
     }
+    function armPx(){var vh=window.innerHeight||800;return Math.max(3*vh,2400);}
     function pinnedAt(y){
       if(!dests.length)return false;
       return y>=dests[0]-4 && y<dests[n]-4;
     }
-    function upd2(){tk2=false;var i=(movingTo!=null)?curI:stepAt(yNow());setI(i);requestAnimationFrame(function(){setI(movingTo!=null?curI:stepAt(yNow()));});}
-    var movingTo=null, moveTimer=null;
+    function inArm(y){
+      if(!dests.length)return false;
+      return y>=dests[0]-armPx() && y<dests[n]+Math.max(window.innerHeight||0,100);
+    }
+    var movingTo=null, moveTimer=null, lastSettledI=0, lastY=0, holdDest=null, holdI=null, holdDir=0;
+    function instantTo(y){
+      var pb=html.style.scrollBehavior, ps=html.style.scrollSnapType;
+      html.style.scrollBehavior='auto';
+      html.style.scrollSnapType='none';
+      window.scrollTo({top:y,behavior:'instant'});
+      html.style.scrollBehavior=pb;
+      html.style.scrollSnapType=ps;
+    }
+    function firstDestAbove(y){for(var i=0;i<=n;i++) if(dests[i]>y+2) return i;return n;}
+    function firstDestBelow(y){for(var i=n;i>=0;i--) if(dests[i]<y-2) return i;return 0;}
+    function clampNow(){
+      if(!dests.length)return;
+      if(html.hasAttribute('data-nosnap')){lastY=yNow();lastSettledI=stepAt(lastY);holdDest=null;movingTo=null;return;}
+      var y=yNow();
+      if(holdDest!=null){
+        if(holdDir>0 && y>holdDest+1){instantTo(holdDest);y=holdDest;}
+        else if(holdDir<0 && y<holdDest-1){instantTo(holdDest);y=holdDest;}
+        if(Math.abs(y-holdDest)<=3){
+          lastSettledI=(holdI==null)?stepAt(y):Math.max(0,Math.min(n-1,holdI));
+          setI(lastSettledI);
+          holdDest=null;
+          movingTo=null;
+        }
+        lastY=y;
+        return;
+      }
+      var armed=y>=dests[0]-armPx() || lastY>=dests[0]-armPx() || pinnedAt(y);
+      if(!armed){lastY=y;lastSettledI=stepAt(y);return;}
+      if(y>lastY+1){
+        var ni=firstDestAbove(lastY);
+        if(y>dests[ni]+1){
+          holdDir=1;holdI=Math.min(ni,n-1);holdDest=dests[ni];
+          setI(holdI);instantTo(holdDest);y=holdDest;lastSettledI=holdI;
+          holdDest=null;movingTo=null;
+        }
+      }else if(y<lastY-1){
+        if(lastY<=dests[0]+8 && y<dests[0]){lastY=y;lastSettledI=0;return;}
+        var pi=firstDestBelow(lastY);
+        if(y<dests[pi]-1){
+          holdDir=-1;holdI=Math.max(pi,0);holdDest=dests[pi];
+          setI(holdI);instantTo(holdDest);y=holdDest;lastSettledI=holdI;
+          holdDest=null;movingTo=null;
+        }
+      }
+      lastY=y;
+      lastSettledI=stepAt(y);
+    }
+    function upd2(){tk2=false;var i=(holdDest!=null||movingTo!=null)?curI:stepAt(yNow());setI(i);requestAnimationFrame(function(){setI((holdDest!=null||movingTo!=null)?curI:stepAt(yNow()));});}
     function goStep(i,behavior){
       cacheIng();
-      if(i<0){movingTo=null;window.scrollTo({top:Math.max(0,(dests[0]||top0)-32),behavior:behavior||'smooth'});return;}
-      if(i>=n){movingTo=null;window.scrollTo({top:dests[n]||(top0+th-window.innerHeight),behavior:behavior||'smooth'});return;}
+      if(i<0){holdDest=null;movingTo=null;instantTo(Math.max(0,(dests[0]||top0)-32));lastSettledI=0;lastY=yNow();return;}
+      if(i>=n){
+        holdDir=1;holdI=n-1;holdDest=dests[n]||(top0+th-window.innerHeight);
+        setI(n-1);movingTo=null;instantTo(holdDest);lastSettledI=n-1;lastY=yNow();
+        setTimeout(function(){if(holdDest!=null && Math.abs(yNow()-holdDest)<=4)holdDest=null;},400);
+        return;
+      }
+      var dir=i>=lastSettledI?1:-1;
       setI(i);
+      holdI=i;holdDir=dir;holdDest=dests[i];
       coolUntil=performance.now()+600;
-      var dest=dests[i];
-      movingTo=dest;
+      movingTo=dests[i];
       if(moveTimer)clearTimeout(moveTimer);
-      moveTimer=setTimeout(function(){movingTo=null;},800);
-      window.scrollTo({top:dest,behavior:behavior||'smooth'});
+      moveTimer=setTimeout(function(){movingTo=null;if(holdDest!=null&&Math.abs(yNow()-holdDest)<=4){lastSettledI=i;holdDest=null;}},800);
+      if(behavior==='instant'||behavior==='auto'){instantTo(dests[i]);lastSettledI=i;lastY=dests[i];}
+      else{
+        var pb=html.style.scrollBehavior;
+        html.style.scrollBehavior='auto';
+        window.scrollTo({top:dests[i],behavior:behavior||'smooth'});
+        html.style.scrollBehavior=pb;
+      }
     }
     var gestureUsed=false, lastGesture=0;
     function pinRect(){var pin=track.querySelector('.bw-ingpin');return pin?pin.getBoundingClientRect():null;}
-    function pinStuck(){var r=pinRect();return !!r && r.top<=4 && r.bottom>=window.innerHeight-8;}
-    function pinApproaching(){var r=pinRect();return !!r && r.top>4 && r.top<window.innerHeight;}
+    function pinStuck(){var r=pinRect();return !!r && r.top<=16 && r.bottom>16;}
+    function pinApproaching(){var r=pinRect();return !!r && r.top>4 && r.top<armPx();}
     function sameGesture(){
       var now=performance.now();
+      if(holdDest!=null||movingTo!=null)return true;
       if(now<coolUntil)return true;
       if(gestureUsed && now-lastGesture<220)return true;
       return false;
     }
     function markGesture(){gestureUsed=true;lastGesture=performance.now();}
-    function refreshGesture(keep){
-      lastGesture=performance.now();
-      if(!keep && performance.now()>=coolUntil)gestureUsed=false;
+    function wheelDelta(e){
+      var d=e.deltaY;
+      if(e.deltaMode===1)d*=16;
+      if(e.deltaMode===2)d*=(window.innerHeight||800);
+      return d;
     }
     window.addEventListener('scroll',function(){
+      clampNow();
       if(movingTo!=null && Math.abs(yNow()-movingTo)<3)movingTo=null;
       if(!tk2){tk2=true;requestAnimationFrame(upd2);}
-    },{passive:true});
+    },{passive:true,capture:true});
     window.addEventListener('resize',function(){cacheIng();upd2();},{passive:true});
     d.querySelectorAll('img').forEach(function(im){if(!im.complete)im.addEventListener('load',function(){cacheIng();},{once:true,passive:true});});
     if('ResizeObserver' in window)try{new ResizeObserver(function(){cacheIng();}).observe(track);}catch(e){}
     window.addEventListener('wheel',function(e){
       if(html.hasAttribute('data-nosnap'))return;
       cacheIng();
-      var y=yNow(), dir=e.deltaY>0?1:(e.deltaY<0?-1:0);
-      if(!dir||Math.abs(e.deltaY)<2)return;
-      var i=stepAt(y);
-      var fromAbove=dir>0 && (pinApproaching() || (y<dests[0] && y>dests[0]-window.innerHeight));
-      var stuck=pinStuck()||pinnedAt(y);
-      if(!stuck && !fromAbove)return;
-      if(i===0 && dir<0 && y<=dests[0]+8 && !pinApproaching())return;
-      if(stuck && i===n-1 && dir>0)return;
+      var dy=wheelDelta(e);
+      var dir=dy>0?1:(dy<0?-1:0);
+      if(!dir||Math.abs(dy)<1)return;
+      var y=yNow();
+      var inZone=inArm(y)||pinnedAt(y)||pinStuck()||pinApproaching();
+      if(!inZone && dir>0 && dests.length && y<dests[0] && (y+Math.abs(dy))>=dests[0]-armPx()) inZone=true;
+      if(!inZone)return;
+      if(dir<0 && lastSettledI===0 && y<=dests[0]+8 && !pinApproaching())return;
+      if(dir>0 && lastSettledI>=n-1 && y>=dests[n-1]-2){
+        if(y>=dests[n]-4)return;
+        if(e.cancelable){e.preventDefault();e.stopPropagation();}
+        if(sameGesture()){if(holdDest!=null)instantTo(holdDest);return;}
+        markGesture();
+        goStep(n);
+        return;
+      }
       if(e.cancelable){e.preventDefault();e.stopPropagation();}
       var now=performance.now();
-      var continuing=movingTo!=null || (gestureUsed && (now<coolUntil || now-lastGesture<220));
+      var continuing=holdDest!=null||movingTo!=null||(gestureUsed&&(now<coolUntil||now-lastGesture<220));
       lastGesture=now;
       if(continuing){
-        var hold=movingTo!=null?movingTo:(dests[fromAbove?0:i]);
-        if(!e.cancelable && hold!=null)window.scrollTo({top:hold,behavior:'auto'});
+        if(holdDest!=null)instantTo(holdDest);
+        else clampNow();
         return;
       }
       markGesture();
-      if(fromAbove && !stuck)goStep(0);
-      else goStep(i+dir);
+      if(y<dests[0]-2)goStep(0);
+      else goStep(lastSettledI+dir);
     },{passive:false,capture:true});
     window.addEventListener('touchstart',function(e){
       if(html.hasAttribute('data-nosnap')||!e.touches||!e.touches.length){tActive=false;tLocked=false;return;}
       cacheIng();
       var y=yNow();
-      tActive=pinnedAt(y)||pinStuck()||pinApproaching();
+      tActive=inArm(y)||pinnedAt(y)||pinStuck()||pinApproaching();
       tLocked=false;
       tStartY=e.touches[0].clientY;
-      tStartI=stepAt(y);
-      if(pinApproaching() && !pinnedAt(y)) tStartI=-1;
+      tStartI=y<dests[0]-2?-1:lastSettledI;
     },{passive:true,capture:true});
     window.addEventListener('touchmove',function(e){
       if(!tActive||html.hasAttribute('data-nosnap'))return;
       if(!e.touches||!e.touches.length)return;
       var dy=tStartY-e.touches[0].clientY;
       if(tStartI<=0 && dy<0 && yNow()<=dests[0]+8 && !pinApproaching()){tActive=false;return;}
-      if(tStartI===n-1 && dy>0 && (pinStuck()||pinnedAt(yNow()))){tActive=false;return;}
+      if(tStartI>=n-1 && dy>0 && (yNow()>=dests[n-1]-2)){tActive=false;return;}
       if(Math.abs(dy)<8 && !tLocked)return;
       tLocked=true;
       if(e.cancelable){e.preventDefault();e.stopPropagation();}
@@ -328,13 +412,13 @@
       var dy=tStartY-cy;
       if(!tLocked && Math.abs(dy)<40){tLocked=false;return;}
       tLocked=false;
-      if(sameGesture()){if(tStartI>=0)goStep(tStartI);return;}
+      if(sameGesture()){if(holdDest!=null)instantTo(holdDest);else if(tStartI>=0)goStep(tStartI,'instant');return;}
       if(Math.abs(dy)<40){if(tStartI>=0)goStep(tStartI);return;}
       markGesture();
       if(tStartI<0 && dy>0)goStep(0);
-      else goStep(tStartI+(dy>0?1:-1));
+      else goStep((tStartI<0?0:tStartI)+(dy>0?1:-1));
     },{passive:true,capture:true});
-    cacheIng();upd2();
+    cacheIng();lastY=yNow();lastSettledI=stepAt(lastY);upd2();
   }
 
   /* product strip: slow loop right to left; pauses on hover, touch, drag and keyboard focus; swipe or drag any time; resumes after release.
