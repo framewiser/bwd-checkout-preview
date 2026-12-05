@@ -214,8 +214,10 @@
 
   /* === BWD_ING_START === */
   /* ingredients stepper: native CSS scroll-snap on the root (proximity +
-     scroll-snap-stop:always on each point). IntersectionObserver (passive)
-     only toggles the active class. The browser owns the scroll. */
+     scroll-snap-stop:always on each point). The active point is derived
+     from the track's getBoundingClientRect on a passive, rAF-throttled
+     scroll listener (read-only: no scrollTo, no preventDefault, no timers).
+     IntersectionObserver is an optional supplement. The browser owns the scroll. */
   var track=d.querySelector('.bw-ingtrack');
   if(track&&!bound.ing){
     bound.ing=1;
@@ -238,9 +240,25 @@
       if(i===curI)return;
       curI=i;
       for(var k=0;k<n;k++){
-        items[k].classList.toggle('on',k===i);
+        if(items[k])items[k].classList.toggle('on',k===i);
         if(dots[k])dots[k].classList.toggle('on',k===i);
       }
+    }
+    function stepPx(){
+      if(snaps[1]&&snaps[0]){
+        var gap=snaps[1].getBoundingClientRect().top-snaps[0].getBoundingClientRect().top;
+        if(gap>1)return gap;
+      }
+      var h=snaps[0]&&snaps[0].getBoundingClientRect().height;
+      return h>1?h:(track.getBoundingClientRect().height/Math.max(n,1));
+    }
+    function readI(){
+      var top=track.getBoundingClientRect().top;
+      var sp=stepPx();
+      if(!(sp>1)){setI(0);return;}
+      var i=Math.round(-top/sp);
+      if(top>sp/2)i=0;
+      setI(i);
     }
     var snapOn=BWD_ING_SNAP&&!reduce&&!html.classList.contains('bwd-ing-plain');
     if(!snapOn){
@@ -251,6 +269,17 @@
       html.classList.add('bwd-ing-snap');
       html.classList.remove('bwd-ing-plain');
       setI(0);
+      var ingTick=false;
+      function onIngScroll(){
+        if(ingTick)return;
+        ingTick=true;
+        requestAnimationFrame(function(){ingTick=false;readI();});
+      }
+      window.addEventListener('scroll',onIngScroll,{passive:true});
+      body.addEventListener('scroll',onIngScroll,{passive:true});
+      if(window.visualViewport)visualViewport.addEventListener('scroll',onIngScroll,{passive:true});
+      window.addEventListener('resize',onIngScroll,{passive:true});
+      readI();
       if('IntersectionObserver' in window){
         var vis={};
         var io=new IntersectionObserver(function(es){
@@ -259,16 +288,7 @@
             if(e.isIntersecting) vis[i]=e.boundingClientRect.top;
             else delete vis[i];
           });
-          var best=-1,bestTop=1e9;
-          Object.keys(vis).forEach(function(k){
-            var t=Math.abs(vis[k]);
-            if(t<bestTop){bestTop=t;best=+k;}
-          });
-          if(best>=0){setI(best);return;}
-          /* Fast flings can leave the top band empty. If we have already
-             passed the last anchor, stay on point 4 (never appear to skip it). */
-          var last=snaps[n-1].getBoundingClientRect().top;
-          if(last<=0) setI(n-1);
+          readI();
         },{root:null,rootMargin:'0px 0px -70% 0px',threshold:0});
         snaps.forEach(function(el){io.observe(el);});
       }

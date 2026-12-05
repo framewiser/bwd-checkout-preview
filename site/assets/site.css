@@ -51,12 +51,12 @@ html.bwd-ing-plain,html.bwd-ing-plain.bwd-ing-snap,html.bwd-ing-plain body{scrol
    only scrollport (html.scrollHeight collapses to the viewport), so snap on
    html never fires. Force visible on sticky ancestors so a theme/header
    overflow-x:clip cannot compute overflow-y to auto and unstick the stage. */
-html.bwd-ing-snap #wrapper,html.bwd-ing-snap main,html.bwd-ing-snap #content,html.bwd-ing-snap #bwd-p{overflow-x:visible!important;overflow-y:visible!important}
+html.bwd-ing-snap #wrapper,html.bwd-ing-snap main,html.bwd-ing-snap #content,html.bwd-ing-snap #bwd-p,html.bwd-ing-snap .bw-main{overflow-x:visible!important;overflow-y:visible!important}
 /* These selectors start with html.bwd-ing-snap so they stay unscoped and
    beat a stale header/footer bundle (live footer still sets the track to
    100svh+150svh and restyles the pin, which unsticks the stage before point 4). */
 html.bwd-ing-snap #bwd-p .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,90svh)))!important;background:transparent}
-html.bwd-ing-snap #bwd-p .bw-ingsnap{position:absolute;left:0;top:calc(var(--s,0) * var(--ing-step,90svh));width:1px;height:var(--ing-step,90svh);pointer-events:none;visibility:hidden;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
+html.bwd-ing-snap #bwd-p .bw-ingsnap{position:absolute;left:0;top:calc(var(--s,0) * var(--ing-step,90svh));width:1px;height:var(--ing-step,90svh);pointer-events:none;opacity:0;visibility:visible;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
 html.bwd-ing-snap #bwd-p .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0!important;overflow:hidden;background:var(--navy);justify-content:flex-end}
 @media (prefers-reduced-motion:reduce){html.bwd-ing-snap{scroll-snap-type:none}}
 *,*::before,*::after{box-sizing:border-box}
@@ -654,7 +654,7 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   .js .bw-ingsec.bw-band{background:transparent}
   .js .bw-ingsec{padding-top:0;padding-bottom:0}
   .js .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,90svh)));background:transparent}
-  .js .bw-ingsnap{position:absolute;left:0;top:calc(var(--s,0) * var(--ing-step,90svh));width:1px;height:var(--ing-step,90svh);pointer-events:none;visibility:hidden;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
+  .js .bw-ingsnap{position:absolute;left:0;top:calc(var(--s,0) * var(--ing-step,90svh));width:1px;height:var(--ing-step,90svh);pointer-events:none;opacity:0;visibility:visible;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
   .js .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;overflow:hidden;background:var(--navy)}
   .js .bw-ingstage{background:transparent;width:100%;display:flex;flex-direction:column;align-items:center;padding:0;color:#fff;margin-top:auto}
   .js .bw-ingtop{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;justify-content:flex-start;gap:clamp(10px,2svh,16px)}
