@@ -175,7 +175,7 @@
     function progress(){var span=th-window.innerHeight;if(span<=0)return 0;var y=window.pageYOffset||html.scrollTop||0;var p=(y-top0)/span;if(p<0)p=0;else if(p>0.999)p=0.999;return p;}
     function upd2(){tk2=false;setI(Math.floor(progress()*n));}
     function snap(){
-      if(touching)return;
+      if(touching||html.hasAttribute("data-nosnap"))return;
       var span=th-window.innerHeight;if(span<=0)return;
       var i=Math.round(progress()*n-0.5);if(i<0)i=0;if(i>n-1)i=n-1;
       var dest=top0+((i+0.5)/n)*span;

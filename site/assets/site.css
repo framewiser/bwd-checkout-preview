@@ -125,22 +125,23 @@ body.bw.bw-lock{overflow:hidden}
 
 
 /* original LayerSlider hero: 1500x750 stage, LS6 fullwidth + responsiveUnder 1200 */
-.bw-hero--classic{background:#fbfbfa;overflow:hidden;padding:0;position:relative}
-.bw-hero--classic + .bw-sec{padding-top:16px}
-@media(min-width:900px){.bw-hero--classic + .bw-sec{padding-top:24px}}
-.bw-ls{position:relative;width:100%;height:calc(100vw * 750 / 1200);background:#fbfbfa}
-@media(min-width:1200px){.bw-ls{height:min(750px, calc(100vw * 750 / 1500))}}
-.bw-ls-stage{position:absolute;top:0;left:50%;width:1500px;height:750px;transform:translateX(-50%) scale(calc(100vw / 1200px));transform-origin:top center}
+.bw-hero--classic,.bw-ls{background:#fbfbfa;overflow:hidden;padding:0;position:relative;width:100%;height:calc(100vw * 750 / 1200)}
+@media(min-width:1200px){.bw-hero--classic,.bw-ls{height:min(750px, calc(100vw * 750 / 1500))}}
+.bw-hero--classic + .bw-sec{padding-top:0}
+.bw-ls-stage{position:absolute!important;top:0;left:50%;width:1500px;height:750px;overflow:hidden;transform:translateX(-50%) scale(calc(100vw / 1200px));transform-origin:top center}
 @media(min-width:1200px){.bw-ls-stage{transform:translateX(-50%) scale(min(1, calc(100vw / 1500px)))}}
-.bw-ls-slide{position:absolute;inset:0;opacity:0;visibility:hidden}
+.bw-ls-slide{position:absolute;inset:0;opacity:0;visibility:hidden;overflow:hidden}
 .bw-ls-slide.on{opacity:1;visibility:visible;transition:opacity .4s ease}
-.bw-ls-l,.bw-ls-disc,.bw-ls-stage img{position:absolute;margin:0;box-sizing:border-box;pointer-events:none}
+.bw-ls-l,.bw-ls-disc,.bw-ls-stage img{position:absolute;margin:0;box-sizing:border-box;pointer-events:none;white-space:nowrap}
+.bw-ls-wm,.bw-ls-mark{white-space:nowrap!important;max-width:none!important;overflow:visible}
 .bw-ls-stage h1,.bw-ls-stage p.bw-ls-title{margin:0;font-weight:400;text-transform:uppercase;letter-spacing:0;color:inherit;line-height:inherit;font-size:inherit}
 .bw-ls-stage img{max-width:none!important;display:block;border:0}
 .bw-ls-disc{border-radius:50%;corner-shape:round!important}
 .bw-ls-btn{position:absolute;display:block;text-decoration:none!important;pointer-events:auto;border:0;background:none!important;padding:0!important;color:inherit}
 .bw-ls-btn-ui{display:inline-flex;align-items:center;font-family:Poppins,Montserrat,sans-serif;font-size:22px;font-weight:600;line-height:1.2;white-space:nowrap;color:#fff;background:#004476;border-radius:50px;padding:12px 25px;corner-shape:round!important;transform-origin:top left}
-@media(max-width:1199px){.bw-ls-btn-ui{transform:scale(calc(1200px / 100vw));transform-origin:top left}}
+@media(max-width:1199px){
+  .bw-ls-btn{min-width:calc(44px * 1200 / 100vw);min-height:calc(44px * 1200 / 100vw)}
+}
 .bw-ls-btn:hover .bw-ls-btn-ui,.bw-ls-btn:hover{background:#019eb5}
 .bw-ls-btn:hover{background:none!important}
 @media (prefers-reduced-motion:no-preference){
@@ -486,6 +487,7 @@ html{interpolate-size:allow-keywords}
 .bw-src{margin:8px 0 0!important;font-size:13px!important;color:var(--muted)!important}
 .bw-src a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:12px 0;margin:-12px 0}
 @media(max-width:899px){.bw-hero{padding-top:32px}}
+.bw-hero.bw-hero--classic{padding:0!important}
 .bwn{background:var(--cream);box-shadow:none}
 @media(min-width:1024px){.bwn{background:#fff;box-shadow:0 1px 0 var(--line)}}
 @media(max-width:599px){.bw-faq summary{padding:16px;gap:12px;font-size:15px}.bw-faq details p{padding:0 16px 16px}}
@@ -621,9 +623,11 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .bw-row img{display:block;width:100%;height:auto}
 @media(min-width:900px){.bw-ing{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:no-preference){
-  .js .bw-ingtrack{height:calc(100svh + (var(--ing-n,4) * 90svh))}
-  .js .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-start;padding-top:clamp(16px,4svh,40px);padding-bottom:0;overflow:hidden;background:var(--navy)}
+  .js .bw-ingsec.bw-band{background:transparent}
   .js .bw-ingsec{padding-top:0;padding-bottom:0}
+  .js .bw-ingtrack{height:calc(100svh + (var(--ing-n,4) * 90svh));background:transparent}
+  .js .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:0;overflow:hidden;background:var(--navy)}
+  .js .bw-ingstage{background:transparent;width:100%;display:flex;flex-direction:column;align-items:center;padding:0;color:#fff}
   .js .bw-ingtop{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;justify-content:flex-start;gap:clamp(10px,2svh,16px)}
   .js .bw-ingtop .bw-head{margin-bottom:0}
   .js .bw-ing{display:grid;grid-template-columns:1fr;grid-template-areas:"s";width:100%}
@@ -633,10 +637,10 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   .js .bw-ingdots{display:flex;gap:8px;justify-content:center}
   .js .bw-ingdots span{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.35);transition:width .4s var(--ease),background .3s;corner-shape:round}
   .js .bw-ingdots span.on{width:24px;background:#fff}
-  .js .bw-row{position:relative;z-index:1;margin-top:clamp(8px,1.6svh,16px);margin-bottom:0;width:min(100%,720px);flex:0 0 auto}
+  .js .bw-row{position:relative;z-index:1;margin-top:clamp(8px,1.6svh,16px);margin-bottom:0;padding-bottom:22px;width:min(100%,720px);flex:0 0 auto}
   .js .bw-row img{position:relative;z-index:1;display:block}
-  .js .bw-row::after{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;top:calc(100% - 16px);height:100vh;background:var(--navy-d);z-index:2;pointer-events:none}
-  @media(min-width:900px){.js .bw-ingtrack{height:calc(100svh + (var(--ing-n,4) * 80svh))}.js .bw-row::after{top:calc(100% - 20px)}}
+  .js .bw-row::after{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;top:calc(100% - 40px);height:40px;background:var(--navy-d);z-index:2;pointer-events:none}
+  @media(min-width:900px){.js .bw-ingtrack{height:calc(100svh + (var(--ing-n,4) * 80svh))}.js .bw-row{padding-bottom:24px}.js .bw-row::after{top:calc(100% - 44px);height:44px}}
   /* icon loops (only the visible point animates) */
   .bw-ingitem.on .i-coin{animation:iCoin 1.8s cubic-bezier(.5,0,.75,0) infinite}
   .bw-ingitem.on .i-steam path{animation:iSteam 2.4s ease-in-out infinite}
