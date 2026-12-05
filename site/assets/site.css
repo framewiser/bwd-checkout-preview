@@ -30,35 +30,36 @@
 @media(min-width:900px){:root{--gutter:32px}}
 
 /* === BWD stepper config ====================================================
-   --ing-step: scroll distance between the 4 points (svh tracks the phone UI).
+   NO scroll-snap anywhere on the page (r32): the browser scrolls freely and
+   the stepper is a sticky stage inside a tall track. The active point is read
+   from the track position by a passive rAF scroll listener (site.js).
+   --ing-step : scroll distance per point (70-90svh; svh tracks the phone UI).
    --ing-trans: card fade duration (opacity + transform only).
-   --ing-snap: proximity | none. Kill switch: add class "bwd-ing-plain" on <html>
-   (or set BWD_ING_SNAP=false in site.js) to drop snap and the sticky stack.
-   scroll-padding-top is zeroed on html.bwd-ing-snap so theme padding cannot
-   let a fling slip past an anchor (anchors also use scroll-margin-top: 0).
+   Kill switch: add class "bwd-ing-plain" on <html> (or BWD_ING=false in site.js).
    ======================================================================== */
 html{
-  --ing-step:90svh;
+  --ing-step:80svh;
   --ing-trans:400ms;
-  --ing-snap:proximity;
   scroll-padding-top:16px;
   -webkit-text-size-adjust:100%;
 }
-@media(min-width:900px){html{--ing-step:80svh}}
-html.bwd-ing-snap,html.bwd-ing-snap body{scroll-snap-type:y proximity;scroll-padding-top:0}
-html.bwd-ing-plain,html.bwd-ing-plain.bwd-ing-snap,html.bwd-ing-plain body{scroll-snap-type:none}
-/* Do not set overflow-x:clip on html/body: on WebKit that makes body the
-   only scrollport (html.scrollHeight collapses to the viewport), so snap on
-   html never fires. Force visible on sticky ancestors so a theme/header
-   overflow-x:clip cannot compute overflow-y to auto and unstick the stage. */
-html.bwd-ing-snap #wrapper,html.bwd-ing-snap main,html.bwd-ing-snap #content,html.bwd-ing-snap #bwd-p,html.bwd-ing-snap .bw-main{overflow-x:visible!important;overflow-y:visible!important}
-/* These selectors start with html.bwd-ing-snap so they stay unscoped and
-   beat a stale header/footer bundle (live footer still sets the track to
-   100svh+150svh and restyles the pin, which unsticks the stage before point 4). */
-html.bwd-ing-snap #bwd-p .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,90svh)))!important;background:transparent}
-html.bwd-ing-snap #bwd-p .bw-ingsnap{position:absolute;left:0;top:calc(var(--s,0) * var(--ing-step,90svh));width:1px;height:var(--ing-step,90svh);pointer-events:none;opacity:0;visibility:visible;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
-html.bwd-ing-snap #bwd-p .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0!important;overflow:hidden;background:var(--navy);justify-content:flex-end}
-@media (prefers-reduced-motion:reduce){html.bwd-ing-snap{scroll-snap-type:none}}
+@media(min-width:900px){html{--ing-step:75svh}}
+/* Horizontal guard: overflow-x:clip (never hidden) on the content wrappers.
+   clip is not a scroll container, so position:sticky keeps working; overflow-y
+   stays visible. Old Safari (<16) has no clip: the declaration is dropped and
+   the theme's body overflow-x:hidden plus the source fixes below apply, which
+   never touch sticky ancestors. */
+#bwd-p,.bw-main{overflow-x:clip;overflow-y:visible}
+/* Source fix: mix decor waffles are translated by the scroll scrub; clip them
+   inside their own section instead of widening the page. */
+.bw-mixsec{overflow-x:clip;overflow-y:visible}
+@supports not (overflow:clip){.bw-mixsec{overflow:hidden}}
+/* Unscoped (start with html.bwd-ing-on) so a home-only paste beats stale footer CSS */
+/* --ing-step is also set on the track itself so an old header/footer bundle that sets it on .bw-ingtrack (r28) cannot win. Tune the travel per point HERE (70-90svh). */
+html.bwd-ing-on #bwd-p .bw-ingtrack{--ing-step:80svh}
+@media(min-width:900px){html.bwd-ing-on #bwd-p .bw-ingtrack{--ing-step:75svh}}
+html.bwd-ing-on #bwd-p .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,80svh)))!important;background:transparent}
+html.bwd-ing-on #bwd-p .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0!important;overflow:hidden;background:var(--navy)}
 *,*::before,*::after{box-sizing:border-box}
 body.bw{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.6 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 body.bw.bw-lock{overflow:hidden}
@@ -219,7 +220,7 @@ a.bw-card:hover,.bw-card--hover:hover{transform:translateY(-4px);box-shadow:var(
 .bw-cat:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 
 /* home: mixstack, scroll-scrubbed (rAF), transform/opacity only, no clip */
-.bw-mixsec{overflow:visible}
+.bw-mixsec{overflow-x:clip;overflow-y:visible}
 .bw-mixstack{position:relative;width:100%;max-width:800px;margin:0 auto;aspect-ratio:800/850;overflow:visible}
 .bw-mixstack img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;filter:none;box-shadow:none;will-change:transform,opacity}
 .bw-mixstack .bw-ms-p{z-index:3}
@@ -640,7 +641,7 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 
 .bwn-tile{white-space:nowrap}@media(max-width:380px){.bwn-tile{font-size:14px;gap:8px;padding:0 12px}}
 
-/* ingredients: sticky stage + 4 document snap anchors (stop:always). */
+/* ingredients: sticky stage in a tall track; no snap, no anchors. */
 .bw-ingsec{padding-bottom:0}
 .bw-ing{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3) var(--s2)}
 .bw-ingitem{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;color:#fff}
@@ -653,8 +654,7 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   .js .bw-ingsec.bw-band{background:transparent}
   .js .bw-ingsec{padding-top:0;padding-bottom:0}
-  .js .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,90svh)));background:transparent}
-  .js .bw-ingsnap{position:absolute;left:0;top:calc(var(--s,0) * var(--ing-step,90svh));width:1px;height:var(--ing-step,90svh);pointer-events:none;opacity:0;visibility:visible;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0}
+  .js .bw-ingtrack{position:relative;height:calc(100svh + (var(--ing-n,4) * var(--ing-step,80svh)));background:transparent}
   .js .bw-ingpin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;overflow:hidden;background:var(--navy)}
   .js .bw-ingstage{background:transparent;width:100%;display:flex;flex-direction:column;align-items:center;padding:0;color:#fff;margin-top:auto}
   .js .bw-ingtop{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;justify-content:flex-start;gap:clamp(10px,2svh,16px)}
@@ -682,12 +682,11 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   .bw-ingitem.on .i-gear{transform-box:fill-box;transform-origin:center;animation:iSpin 6s linear infinite}
   .bw-ingitem.on .i-hand{transform-box:view-box;transform-origin:48px 56px;animation:iTick 12s steps(12) infinite}
 }
-/* kill switch: html.bwd-ing-plain drops snap and the sticky stack, showing a normal grid */
+/* kill switch: html.bwd-ing-plain drops the sticky stack, showing a normal grid */
 html.bwd-ing-plain .js .bw-ingtrack,html.bwd-ing-plain.bwd-js .bw-ingtrack{height:auto;position:relative}
 html.bwd-ing-plain .js .bw-ingpin,html.bwd-ing-plain.bwd-js .bw-ingpin{position:relative;height:auto;overflow:visible}
 html.bwd-ing-plain .js .bw-ing,html.bwd-ing-plain.bwd-js .bw-ing{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:none}
 html.bwd-ing-plain .js .bw-ingitem,html.bwd-ing-plain.bwd-js .bw-ingitem{grid-area:auto;opacity:1;transform:none;pointer-events:auto;will-change:auto;position:relative}
-html.bwd-ing-plain .js .bw-ingsnap,html.bwd-ing-plain.bwd-js .bw-ingsnap{scroll-snap-align:none;scroll-snap-stop:normal}
 @media(min-width:900px){html.bwd-ing-plain .js .bw-ing,html.bwd-ing-plain.bwd-js .bw-ing{grid-template-columns:repeat(4,1fr)}}
 @keyframes iCoin{0%{transform:translateY(-6px);opacity:0}15%{opacity:1}70%{transform:translateY(24px);opacity:1}85%,100%{transform:translateY(28px);opacity:0}}
 @keyframes iSteam{0%,100%{transform:translateY(4px);opacity:0}40%{opacity:1}80%{transform:translateY(-6px);opacity:0}}

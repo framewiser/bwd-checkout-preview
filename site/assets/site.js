@@ -1,13 +1,13 @@
 /* BWD preview, round 2: menu sheet, reveals, hero slides, counters, tabs, map on click, lightbox. No libraries, no scroll listeners that move layout. */
 (function(){
   /* === BWD config ==========================================================
-     Kill switch: set BWD_ING_SNAP to false (or add class "bwd-ing-plain" on <html>)
-     to turn the ingredients stepper into a plain non-snapping section instantly.
-     Step height (--ing-step), snap mode and card fade (--ing-trans) live in CSS
-     so they can be changed without touching this file. No scroll hijack, no
-     scrollTo animation, no gesture-lock timers.
+     Kill switch: set BWD_ING to false (or add class "bwd-ing-plain" on <html>)
+     to turn the ingredients stepper into a plain section instantly.
+     Step height (--ing-step) and card fade (--ing-trans) live in CSS so they
+     can be changed without touching this file. No scroll-snap, no scroll
+     hijack, no scrollTo, no timers: the page scrolls natively.
      ======================================================================== */
-  var BWD_ING_SNAP=true;
+  var BWD_ING=true;
   var d=document, html=d.documentElement, body=d.body;
   html.classList.remove('no-js');html.classList.add('js');
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -213,28 +213,18 @@
   }
 
   /* === BWD_ING_START === */
-  /* ingredients stepper: native CSS scroll-snap on the root (proximity +
-     scroll-snap-stop:always on each point). The active point is derived
-     from the track's getBoundingClientRect on a passive, rAF-throttled
-     scroll listener (read-only: no scrollTo, no preventDefault, no timers).
-     IntersectionObserver is an optional supplement. The browser owns the scroll. */
+  /* ingredients stepper: sticky stage inside a tall track. No scroll-snap, no
+     anchors. The active point is read from the track position on a passive,
+     rAF-throttled scroll listener: read-only (getBoundingClientRect), no
+     scrollTo, no preventDefault, no timers. The browser owns the scroll. */
   var track=d.querySelector('.bw-ingtrack');
   if(track&&!bound.ing){
     bound.ing=1;
     var items=track.querySelectorAll('.bw-ingitem'),dots=track.querySelectorAll('.bw-ingdots span');
+    var pin=track.querySelector('.bw-ingpin');
     var n=items.length||4,curI=-1;
     track.style.setProperty('--ing-n', n);
     [].forEach.call(track.querySelectorAll('.bw-ingsnap'),function(el){el.parentNode.removeChild(el);});
-    var snaps=[];
-    for(var sIdx=0;sIdx<n;sIdx++){
-      var a=d.createElement('div');
-      a.className='bw-ingsnap';
-      a.setAttribute('aria-hidden','true');
-      a.setAttribute('data-i',String(sIdx));
-      a.style.setProperty('--s',String(sIdx));
-      track.appendChild(a);
-      snaps.push(a);
-    }
     function setI(i){
       if(i<0)i=0;if(i>n-1)i=n-1;
       if(i===curI)return;
@@ -244,29 +234,20 @@
         if(dots[k])dots[k].classList.toggle('on',k===i);
       }
     }
-    function stepPx(){
-      if(snaps[1]&&snaps[0]){
-        var gap=snaps[1].getBoundingClientRect().top-snaps[0].getBoundingClientRect().top;
-        if(gap>1)return gap;
-      }
-      var h=snaps[0]&&snaps[0].getBoundingClientRect().height;
-      return h>1?h:(track.getBoundingClientRect().height/Math.max(n,1));
-    }
     function readI(){
-      var top=track.getBoundingClientRect().top;
-      var sp=stepPx();
-      if(!(sp>1)){setI(0);return;}
-      var i=Math.round(-top/sp);
-      if(top>sp/2)i=0;
-      setI(i);
+      var r=track.getBoundingClientRect();
+      var pinH=pin?pin.getBoundingClientRect().height:window.innerHeight;
+      var step=(r.height-pinH)/n;
+      if(!(step>1)){setI(0);return;}
+      /* point k shows while the stage has travelled [k*step,(k+1)*step) */
+      setI(Math.floor((-r.top)/step));
     }
-    var snapOn=BWD_ING_SNAP&&!reduce&&!html.classList.contains('bwd-ing-plain');
-    if(!snapOn){
+    if(!BWD_ING||reduce||html.classList.contains('bwd-ing-plain')){
       html.classList.add('bwd-ing-plain');
-      html.classList.remove('bwd-ing-snap');
+      html.classList.remove('bwd-ing-on');
       setI(0);
     } else {
-      html.classList.add('bwd-ing-snap');
+      html.classList.add('bwd-ing-on');
       html.classList.remove('bwd-ing-plain');
       setI(0);
       var ingTick=false;
@@ -276,22 +257,9 @@
         requestAnimationFrame(function(){ingTick=false;readI();});
       }
       window.addEventListener('scroll',onIngScroll,{passive:true});
-      body.addEventListener('scroll',onIngScroll,{passive:true});
-      if(window.visualViewport)visualViewport.addEventListener('scroll',onIngScroll,{passive:true});
       window.addEventListener('resize',onIngScroll,{passive:true});
+      window.addEventListener('pageshow',onIngScroll,{passive:true});
       readI();
-      if('IntersectionObserver' in window){
-        var vis={};
-        var io=new IntersectionObserver(function(es){
-          es.forEach(function(e){
-            var i=+e.target.getAttribute('data-i');
-            if(e.isIntersecting) vis[i]=e.boundingClientRect.top;
-            else delete vis[i];
-          });
-          readI();
-        },{root:null,rootMargin:'0px 0px -70% 0px',threshold:0});
-        snaps.forEach(function(el){io.observe(el);});
-      }
     }
   }
   /* === BWD_ING_END === */
