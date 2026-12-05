@@ -56,7 +56,15 @@ html{
 html.bwd-ing-on{--ing-vh:100lvh;--ing-step:80lvh}
 @media(min-width:900px){html.bwd-ing-on{--ing-step:75lvh}}
 html.bwd-ing-on #bwd-p .bw-ingtrack{position:relative;height:calc(var(--ing-vh,100lvh) + (var(--ing-n,4) * var(--ing-step,80lvh)))!important;background:transparent;transform:none;filter:none;will-change:auto}
-html.bwd-ing-on #bwd-p .bw-ingpin{position:sticky;top:0;height:var(--ing-vh,100lvh);display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0!important;overflow:hidden;background:var(--navy);transform:none;filter:none;box-shadow:none;transition:none;will-change:auto}
+html.bwd-ing-on #bwd-p .bw-ingpin{position:sticky;top:0;height:var(--ing-vh,100lvh);display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:0!important;overflow:hidden;background:var(--navy);transform:none;filter:none;box-shadow:none;transition:none;will-change:auto}
+/* Visible box is 100svh (toolbar-shown height), static — no dvh, no JS height writes.
+   Content group is flex-centred in the space above the waffle row; waffles sit at the bottom of the visible box. */
+html.bwd-js #bwd-p .bw-ingstage,html.bwd-ing-on #bwd-p .bw-ingstage{height:100svh;max-height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;margin:0;padding:0;color:#fff;background:transparent;box-sizing:border-box}
+html.bwd-js #bwd-p .bw-ingtop,html.bwd-ing-on #bwd-p .bw-ingtop{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 auto;min-height:0;gap:clamp(8px,1.6svh,16px);padding:8px 0 0}
+html.bwd-js #bwd-p .bw-ingtop .bw-head,html.bwd-ing-on #bwd-p .bw-ingtop .bw-head{margin-bottom:0}
+html.bwd-js #bwd-p .bw-ingtop .bw-h2,html.bwd-ing-on #bwd-p .bw-ingtop .bw-h2{margin-bottom:0!important;font-size:clamp(48px,12.4vw,64px)}
+html.bwd-js #bwd-p .bw-row,html.bwd-ing-on #bwd-p .bw-row{flex:0 0 auto;position:relative;z-index:1;margin:8px auto 0;padding:0;width:min(100%,720px)}
+@media(min-width:900px){html.bwd-js #bwd-p .bw-ingtop .bw-h2,html.bwd-ing-on #bwd-p .bw-ingtop .bw-h2{font-size:clamp(56px,5vw,72px)}}
 /* Do not clip overflow on sticky ancestors — iOS Safari jitters position:sticky inside overflow-x:clip. Mix decor is clipped on .bw-mixsec only. */
 html.bwd-js #bwd-p,html.bwd-js #bwd-p .bw-main,html.bwd-js #wrapper,html.bwd-js main,html.bwd-js #content{overflow-x:visible!important;overflow-y:visible!important}
 
@@ -681,9 +689,9 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   .js .bw-ingsec.bw-band{background:transparent}
   .js .bw-ingsec{padding-top:0;padding-bottom:0}
   .js .bw-ingtrack{position:relative;height:calc(var(--ing-vh,100lvh) + (var(--ing-n,4) * var(--ing-step,80lvh)));background:transparent;transform:none}
-  .js .bw-ingpin{position:sticky;top:0;height:var(--ing-vh,100lvh);display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;padding:0;overflow:hidden;background:var(--navy);transform:none;filter:none;box-shadow:none;transition:none;will-change:auto}
-  .js .bw-ingstage{background:transparent;width:100%;display:flex;flex-direction:column;align-items:center;padding:0;color:#fff;margin-top:auto}
-  .js .bw-ingtop{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;justify-content:flex-start;gap:clamp(10px,2svh,16px)}
+  .js .bw-ingpin{position:sticky;top:0;height:var(--ing-vh,100lvh);display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:0;overflow:hidden;background:var(--navy);transform:none;filter:none;box-shadow:none;transition:none;will-change:auto}
+  .js .bw-ingstage{background:transparent;width:100%;height:100svh;max-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;color:#fff;margin:0;box-sizing:border-box}
+  .js .bw-ingtop{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 auto;min-height:0;gap:clamp(8px,1.6svh,16px);padding:8px 0 0}
   .js .bw-ingtop .bw-head{margin-bottom:0}
   .js .bw-ingtop .bw-h2{margin-bottom:0!important;font-size:clamp(48px,12.4vw,64px)}
   .js .bw-ing{display:grid;grid-template-columns:1fr;grid-template-areas:"s";width:100%}
@@ -693,7 +701,7 @@ body.bw.bw-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   .js .bw-ingdots{display:flex;gap:8px;justify-content:center}
   .js .bw-ingdots span{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.35);transition:width .4s var(--ease),background .3s;corner-shape:round}
   .js .bw-ingdots span.on{width:24px;background:#fff}
-  .js .bw-row{position:relative;z-index:1;margin-top:clamp(8px,1.6svh,16px);margin-bottom:0;padding-bottom:0;width:min(100%,720px);flex:0 0 auto}
+  .js .bw-row{position:relative;z-index:1;margin-top:8px;margin-bottom:0;padding-bottom:0;width:min(100%,720px);flex:0 0 auto}
   .js .bw-row img{position:relative;z-index:1;display:block;vertical-align:bottom}
   @media(min-width:900px){
     .js .bw-ingtop .bw-h2{font-size:clamp(56px,5vw,72px)}
@@ -721,7 +729,13 @@ html.bwd-ing-plain .js .bw-ingitem.in,html.bwd-ing-plain.bwd-js .bw-ingitem.in,h
 @keyframes iSpin{to{transform:rotate(360deg)}}
 @keyframes iTick{to{transform:rotate(360deg)}}
 
-/* ---------- product strip: loops right to left, pauses on touch/hover/drag, swipeable; plain swipe row without JS or with reduced motion ---------- */
+/* ---------- product strip: CSS translate3d marquee (seamless duplicated track). No scrollLeft rAF. ---------- */
+@keyframes bw-strip-marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-1 * var(--strip-half,50%)),0,0)}}
+html.bwd-js #bwd-p .bw-strip.bw-strip-marquee{overflow:hidden;touch-action:pan-y;cursor:grab}
+html.bwd-js #bwd-p .bw-strip.bw-strip-marquee.drag{cursor:grabbing}
+html.bwd-js #bwd-p .bw-strip.bw-strip-marquee .bw-strip-list{animation:bw-strip-marquee var(--strip-dur,40s) linear infinite;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;transform:translateZ(0)}
+html.bwd-js #bwd-p .bw-strip.bw-strip-marquee.is-paused .bw-strip-list,html.bwd-js #bwd-p .bw-strip.bw-strip-marquee.is-off .bw-strip-list,html.bwd-js #bwd-p .bw-strip.bw-strip-marquee:hover .bw-strip-list{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){html.bwd-js #bwd-p .bw-strip.bw-strip-marquee{overflow-x:auto;touch-action:pan-x pan-y;cursor:auto}html.bwd-js #bwd-p .bw-strip.bw-strip-marquee .bw-strip-list{animation:none;transform:none;will-change:auto}}
 .bw-shopstrip{overflow:hidden;padding-bottom:16px}
 .bw-shopstrip + .bw-mixsec{padding-top:8px}
 @media(min-width:900px){.bw-shopstrip{padding-bottom:32px}.bw-shopstrip + .bw-mixsec{padding-top:16px}}
