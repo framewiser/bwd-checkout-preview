@@ -1,5 +1,13 @@
 /* BWD preview, round 2: menu sheet, reveals, hero slides, counters, tabs, map on click, lightbox. No libraries, no scroll listeners that move layout. */
 (function(){
+  /* === BWD config ==========================================================
+     Kill switch: set BWD_ING_SNAP to false (or add class "bwd-ing-plain" on <html>)
+     to turn the ingredients stepper into a plain non-snapping section instantly.
+     Step height (--ing-step), snap mode and card fade (--ing-trans) live in CSS
+     so they can be changed without touching this file. No scroll hijack, no
+     scrollTo animation, no gesture-lock timers.
+     ======================================================================== */
+  var BWD_ING_SNAP=true;
   var d=document, html=d.documentElement, body=d.body;
   html.classList.remove('no-js');html.classList.add('js');
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -143,11 +151,17 @@
         else if(wc){wc=false;L.style.willChange=R.style.willChange=P.style.willChange='auto';}
       }
       cache();
-      window.addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(apply);}},{passive:true});
+      function onMixScroll(){if(!tk){tk=true;requestAnimationFrame(apply);}}
+      var mixWatch=false;
+      function mixWatchOn(){if(mixWatch)return;mixWatch=true;window.addEventListener('scroll',onMixScroll,{passive:true});}
+      function mixWatchOff(){if(!mixWatch)return;mixWatch=false;window.removeEventListener('scroll',onMixScroll);}
       window.addEventListener('resize',function(){cache();apply();},{passive:true});
       if('IntersectionObserver' in window){
-        new IntersectionObserver(function(){cache();},{rootMargin:'200px 0px'}).observe(el);
-      }
+        new IntersectionObserver(function(en){
+          if(en[0].isIntersecting){cache();mixWatchOn();apply();}
+          else{mixWatchOff();if(L.style.willChange){L.style.willChange=R.style.willChange=P.style.willChange='auto';wc=false;}}
+        },{rootMargin:'200px 0px'}).observe(el);
+      } else mixWatchOn();
       if(typeof L.decode==='function'){L.decode().catch(function(){});R.decode().catch(function(){});P.decode().catch(function(){});}
       apply();
     });
@@ -199,45 +213,25 @@
   }
 
   /* === BWD_ING_START === */
-  /* ingredients stepper: native page scroll everywhere else. Capture only while the
-     sticky stage is pinned, plus the one gesture that would carry into it, so a
-     swipe from the hero never jumps here. One gesture = one point, eased on rAF. */
+  /* ingredients stepper: native CSS scroll-snap on the root (proximity +
+     scroll-snap-stop:always on each point). IntersectionObserver (passive)
+     only toggles the active class. The browser owns the scroll. */
   var track=d.querySelector('.bw-ingtrack');
-  if(track&&!reduce&&!bound.ingLock){
-    bound.ingLock=1;
+  if(track&&!bound.ing){
     bound.ing=1;
-    if(track.parentNode){
-      var neo=track.cloneNode(true);
-      track.parentNode.replaceChild(neo,track);
-      track=neo;
-    }
-    track.setAttribute('data-bwd-ing','1');
     var items=track.querySelectorAll('.bw-ingitem'),dots=track.querySelectorAll('.bw-ingdots span');
-    var n=items.length||4,curI=-1,top0=0,th=0,dests=[];
-    var lastSettledI=0,lastY=0,animating=false,ignoreUntil=0,rafId=0;
-    var tActive=false,tStartY=0,tLastY=0,tLastT=0,tPinned0=false,tCaptured=false,tmBound=false;
+    var n=items.length||4,curI=-1;
     track.style.setProperty('--ing-n', n);
-    if(!track.querySelector('.bw-ingsnap')){
-      for(var s=0;s<=n;s++){
-        var a=d.createElement('div');
-        a.className='bw-ingsnap'+(s===n?' bw-ingsnap-end':'');
-        a.setAttribute('aria-hidden','true');
-        a.style.setProperty('--s', String(s));
-        track.appendChild(a);
-      }
-    }
-    function yNow(){return window.pageYOffset||html.scrollTop||0;}
-    function destOf(el){return Math.round(el.getBoundingClientRect().top+yNow());}
-    function cacheIng(){
-      var snaps=track.querySelectorAll('.bw-ingsnap');
-      top0=destOf(track);th=track.offsetHeight;
-      dests=[];
-      for(var i=0;i<snaps.length;i++) dests.push(destOf(snaps[i]));
-      if(dests.length<n+1){
-        var span=Math.max(1,th-(window.innerHeight||0));
-        dests=[];
-        for(var i=0;i<=n;i++) dests.push(Math.round(top0+(i/n)*span));
-      }
+    [].forEach.call(track.querySelectorAll('.bw-ingsnap'),function(el){el.parentNode.removeChild(el);});
+    var snaps=[];
+    for(var sIdx=0;sIdx<n;sIdx++){
+      var a=d.createElement('div');
+      a.className='bw-ingsnap';
+      a.setAttribute('aria-hidden','true');
+      a.setAttribute('data-i',String(sIdx));
+      a.style.setProperty('--s',String(sIdx));
+      track.appendChild(a);
+      snaps.push(a);
     }
     function setI(i){
       if(i<0)i=0;if(i>n-1)i=n-1;
@@ -248,162 +242,37 @@
         if(dots[k])dots[k].classList.toggle('on',k===i);
       }
     }
-    function isPinned(y){return dests.length && y>=dests[0]-2 && y<dests[n]-2;}
-    function busy(){return animating||performance.now()<ignoreUntil;}
-    function setScroll(y){
-      html.scrollTop=y;
-      if(window.scrollTo)window.scrollTo(0,y);
-    }
-    function easeOut(t){return 1-Math.pow(1-t,3);}
-    function animateTo(targetY,stepI,tail){
-      if(rafId)cancelAnimationFrame(rafId);
-      var from=yNow(),dur=650,t0=performance.now();
-      var pb=html.style.scrollBehavior,bb=body.style.scrollBehavior;
-      html.style.scrollBehavior='auto';
-      body.style.scrollBehavior='auto';
-      animating=true;
-      ignoreUntil=1e12;
-      if(stepI!=null&&stepI>=0&&stepI<n){setI(stepI);lastSettledI=stepI;}
-      function finish(){
-        rafId=0;
-        animating=false;
-        lastY=targetY;
-        html.style.scrollBehavior=pb;
-        body.style.scrollBehavior=bb;
-        var unpinned=targetY<dests[0]-2||targetY>=dests[n]-2;
-        ignoreUntil=unpinned?0:performance.now()+(tail||220);
-      }
-      function tick(now){
-        var t=Math.min(1,(now-t0)/dur);
-        setScroll(from+(targetY-from)*easeOut(t));
-        if(t<1){rafId=requestAnimationFrame(tick);return;}
-        setScroll(targetY);
-        finish();
-      }
-      rafId=requestAnimationFrame(tick);
-    }
-    function wheelDelta(e){
-      var d=e.deltaY;
-      if(e.deltaMode===1)d*=16;
-      if(e.deltaMode===2)d*=(window.innerHeight||800);
-      return d;
-    }
-    function onWheel(e){
-      if(html.hasAttribute('data-nosnap')||!dests.length)return;
-      var dy=wheelDelta(e);
-      var dir=dy>0?1:(dy<0?-1:0);
-      if(!dir)return;
-      var y=yNow();
-      var pin=isPinned(y);
-      var enterDown=!pin&&dir>0&&y<dests[0]-2&&(y+Math.abs(dy))>=dests[0]-2;
-      var enterUp=!pin&&dir<0&&y>=dests[n]-2&&(y-Math.abs(dy))<dests[n]-2;
-      if(!pin&&!enterDown&&!enterUp)return;
-      if(e.cancelable){e.preventDefault();if(e.stopPropagation)e.stopPropagation();}
-      if(busy())return;
-      if(enterDown){animateTo(dests[0],0);return;}
-      if(enterUp){animateTo(dests[n-1],n-1);return;}
-      if(dir>0&&lastSettledI>=n-1){animateTo(dests[n],n-1,200);return;}
-      if(dir<0&&lastSettledI<=0){animateTo(Math.max(0,dests[0]-32),0,200);return;}
-      var ni=lastSettledI+dir;
-      animateTo(dests[ni],ni);
-    }
-    function onTMove(e){
-      if(!tActive||html.hasAttribute('data-nosnap'))return;
-      if(!e.touches||!e.touches.length)return;
-      tLastY=e.touches[0].clientY;
-      tLastT=performance.now();
-      if(tCaptured||animating){
-        if(e.cancelable){e.preventDefault();if(e.stopPropagation)e.stopPropagation();}
-        return;
-      }
-      var y=yNow();
-      if(isPinned(y)||(!tPinned0&&y>=dests[0]-2)){
-        tCaptured=true;
-        if(e.cancelable){e.preventDefault();if(e.stopPropagation)e.stopPropagation();}
-        if(y>dests[0]+8&&lastY<dests[0]-2)setScroll(dests[0]);
+    var snapOn=BWD_ING_SNAP&&!reduce&&!html.classList.contains('bwd-ing-plain');
+    if(!snapOn){
+      html.classList.add('bwd-ing-plain');
+      html.classList.remove('bwd-ing-snap');
+      setI(0);
+    } else {
+      html.classList.add('bwd-ing-snap');
+      html.classList.remove('bwd-ing-plain');
+      setI(0);
+      if('IntersectionObserver' in window){
+        var vis={};
+        var io=new IntersectionObserver(function(es){
+          es.forEach(function(e){
+            var i=+e.target.getAttribute('data-i');
+            if(e.isIntersecting) vis[i]=e.boundingClientRect.top;
+            else delete vis[i];
+          });
+          var best=-1,bestTop=1e9;
+          Object.keys(vis).forEach(function(k){
+            var t=Math.abs(vis[k]);
+            if(t<bestTop){bestTop=t;best=+k;}
+          });
+          if(best>=0){setI(best);return;}
+          /* Fast flings can leave the top band empty. If we have already
+             passed the last anchor, stay on point 4 (never appear to skip it). */
+          var last=snaps[n-1].getBoundingClientRect().top;
+          if(last<=0) setI(n-1);
+        },{root:null,rootMargin:'0px 0px -70% 0px',threshold:0});
+        snaps.forEach(function(el){io.observe(el);});
       }
     }
-    function bindTM(){
-      if(tmBound)return;
-      tmBound=true;
-      window.addEventListener('touchmove',onTMove,{passive:false,capture:true});
-    }
-    function unbindTM(){
-      if(!tmBound)return;
-      tmBound=false;
-      window.removeEventListener('touchmove',onTMove,{capture:true});
-    }
-    function onTStart(e){
-      if(html.hasAttribute('data-nosnap')||!e.touches||!e.touches.length||!dests.length){tActive=false;tCaptured=false;unbindTM();return;}
-      var y=yNow();
-      tPinned0=isPinned(y);
-      tCaptured=tPinned0||animating;
-      tActive=true;
-      tStartY=e.touches[0].clientY;
-      tLastY=tStartY;
-      tLastT=performance.now();
-      if(tCaptured||tPinned0)bindTM();
-      else unbindTM();
-    }
-    function onTEnd(e){
-      if(!tActive||html.hasAttribute('data-nosnap')){tActive=false;tCaptured=false;unbindTM();return;}
-      tActive=false;
-      var cy=(e.changedTouches&&e.changedTouches[0])?e.changedTouches[0].clientY:tLastY;
-      var dy=tStartY-cy;
-      var now=performance.now();
-      unbindTM();
-      if(animating)return;
-      if(tCaptured||isPinned(yNow())){
-        if(busy())return;
-        var dir=dy>28?1:(dy<-28?-1:0);
-        if(!dir)return;
-        if(!tPinned0){
-          if(dir>0)animateTo(dests[0],0,280);
-          else animateTo(dests[n-1],n-1,280);
-          return;
-        }
-        if(dir>0&&lastSettledI>=n-1){animateTo(dests[n],n-1,280);return;}
-        if(dir<0&&lastSettledI<=0){animateTo(Math.max(0,dests[0]-32),0,280);return;}
-        animateTo(dests[lastSettledI+dir],lastSettledI+dir,280);
-        return;
-      }
-      if(busy()||!dests.length)return;
-      var y=yNow();
-      var v=(tStartY-cy)/Math.max(16,now-(tLastT||now));
-      var coast=y+v*420;
-      if(y<dests[0]-2&&coast>=dests[0]-2)animateTo(dests[0],0,280);
-      else if(y>=dests[n]-2&&coast<dests[n]-2)animateTo(dests[n-1],n-1,280);
-    }
-    function syncFromY(y){
-      lastY=y;
-      if(!dests.length)return;
-      if(y<dests[0]-2){lastSettledI=0;setI(0);return;}
-      var i=0;
-      for(var k=0;k<n;k++) if(y>=dests[k]-2) i=k;
-      if(i>n-1)i=n-1;
-      lastSettledI=i;
-      setI(i);
-    }
-    function onScroll(){
-      if(animating||!dests.length){if(!animating)lastY=yNow();return;}
-      if(html.hasAttribute('data-nosnap')){syncFromY(yNow());return;}
-      var y=yNow();
-      if(performance.now()<ignoreUntil){lastY=y;return;}
-      if(lastY<dests[0]-2&&y>=dests[0]-2)animateTo(dests[0],0,280);
-      else if(lastY>dests[n]-2&&y<=dests[n]-2)animateTo(dests[n-1],n-1,280);
-      lastY=y;
-    }
-    window.addEventListener('wheel',onWheel,{passive:false,capture:true});
-    window.addEventListener('touchstart',onTStart,{passive:true,capture:true});
-    window.addEventListener('touchend',onTEnd,{passive:true,capture:true});
-    window.addEventListener('touchcancel',onTEnd,{passive:true,capture:true});
-    window.addEventListener('scroll',onScroll,{passive:true});
-    window.addEventListener('resize',function(){cacheIng();},{passive:true});
-    if('ResizeObserver' in window)try{new ResizeObserver(function(){cacheIng();}).observe(track);}catch(e){}
-    cacheIng();
-    lastY=yNow();
-    if(isPinned(lastY)){lastSettledI=0;for(var k=0;k<n;k++) if(lastY>=dests[k]-2) lastSettledI=k; if(lastSettledI>n-1)lastSettledI=n-1;setI(lastSettledI);}
-    else{var on0=0;for(var k=0;k<n;k++) if(items[k].classList.contains('on')) on0=k;curI=-1;setI(on0);lastSettledI=on0;}
   }
   /* === BWD_ING_END === */
 
@@ -417,7 +286,10 @@
     var half=0,pos=0,last=0,speed=36,hover=false,touch=false,drag=false,focus=false,inView=true,quiet=0,set=0,moved=0,sx=0,s0=0;
     function measure(){half=list.children[n].offsetLeft-list.children[0].offsetLeft;}
     measure();pos=2;set=2;s.scrollLeft=2;window.addEventListener('resize',measure,{passive:true});
-    if('IntersectionObserver' in window)new IntersectionObserver(function(en){inView=en[0].isIntersecting;},{threshold:0}).observe(s);
+    var looping=false;
+    function startLoop(){if(looping)return;looping=true;last=0;requestAnimationFrame(tick);}
+    if('IntersectionObserver' in window)new IntersectionObserver(function(en){inView=en[0].isIntersecting;if(inView)startLoop();},{threshold:0}).observe(s);
+    else inView=true;
     function now(){return performance.now();}
     s.addEventListener('scroll',function(){
       if(half&&s.scrollLeft>=half)s.scrollLeft-=half;else if(half&&s.scrollLeft<=0)s.scrollLeft+=half;
@@ -436,8 +308,9 @@
     function tick(t){
       var dt=Math.min(64,t-(last||t))/1000;last=t;
       if(inView&&!hover&&!touch&&!drag&&!focus&&now()-quiet>1200&&half){pos+=speed*dt;if(pos>=half)pos-=half;set=pos;s.scrollLeft=pos;}
-      requestAnimationFrame(tick);
+      if(inView||hover||touch||drag){requestAnimationFrame(tick);}
+      else looping=false;
     }
-    requestAnimationFrame(tick);
+    if(inView)startLoop();
   });
 })();
